@@ -1,248 +1,264 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Справка и возможности — Boss Helper v3</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Справка — Пульт руководителя</title>
   <style>
     :root {
-      --bg: #f4f5f7;
+      --bg: #f1f5f9;
       --surface: #ffffff;
-      --surface-2: #eef0f4;
-      --text: #1c1e21;
-      --text-muted: #555960;
-      --border: #dcdfe6;
-      --primary: #ff6b00;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --dark: #1e293b;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent-green: #16a34a;
+      --radius: 16px;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 48px; }
 
-    html[data-theme="dark"] {
-      --bg: #121316;
-      --surface: #1e2025;
-      --surface-2: #282b32;
-      --text: #f0f2f5;
-      --text-muted: #a0a6b0;
-      --border: #32363f;
-      --primary: #ff7b1c;
-    }
+    .top-bar { background: #0f172a; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .back-link { color: #93c5fd; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 
-    * {
-      box-sizing: border-box;
+    .hero {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 40%, #06b6d4 100%);
+      color: #ffffff; padding: 24px 16px 40px; text-align: center;
+      border-bottom: 4px solid #2563eb;
     }
+    .hero-badge {
+      display: inline-block; background: rgba(255,255,255,0.22);
+      border: 1px solid rgba(255,255,255,0.35); color: #fff;
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+    }
+    .hero h1 { font-size: 23px; font-weight: 800; margin-bottom: 8px; }
+    .hero p { color: #f1f5f9; font-size: 14px; max-width: 580px; margin: 0 auto; }
 
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      padding-bottom: 32px;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--primary);
-      color: #fff;
-      text-decoration: none;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    .theme-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    main {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 10px 6px;
-    }
-
-    /* Яркий блок презентации (Hero) с радужным градиентом */
-    .hero-banner {
-      background: linear-gradient(135deg, #ff512f 0%, #dd2476 35%, #6a11cb 70%, #2575fc 100%);
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 20px 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(106, 17, 203, 0.25);
-    }
-
-    .hero-banner h1 {
-      margin: 0 0 8px 0;
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1.25;
-    }
-
-    .hero-banner p {
-      margin: 0;
-      font-size: 14px;
-      opacity: 0.95;
-    }
-
-    .feature-highlight {
-      background: linear-gradient(120deg, rgba(255, 107, 0, 0.14), rgba(106, 17, 203, 0.14), rgba(37, 117, 252, 0.14));
-      border: 1px solid rgba(255, 107, 0, 0.35);
-      border-radius: 14px;
-      padding: 14px 12px;
-      margin-bottom: 12px;
-    }
+    .container { max-width: 720px; margin: -22px auto 0; padding: 0 10px; }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 12px;
-      margin-bottom: 12px;
+      background: var(--surface); border-radius: var(--radius); padding: 18px 16px;
+      margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); border: 1px solid var(--border);
+    }
+    .toc-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 10px; font-weight: 800; }
+    .toc-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 7px; }
+    .toc-list a {
+      display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--text);
+      background: #f8fafc; padding: 9px 11px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      border: 1px solid var(--border); transition: background .15s;
+    }
+    .toc-list a:hover { background: #eff6ff; }
+    .toc-num { background: var(--primary); color: #fff; width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+
+    h2 { font-size: 17px; font-weight: 800; color: var(--dark); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    p { font-size: 14px; color: #334155; margin-bottom: 9px; }
+    p:last-child { margin-bottom: 0; }
+
+    .feature-list { list-style: none; display: grid; gap: 9px; margin-top: 8px; }
+    .feature-list li {
+      background: #f8fafc; border-left: 4px solid var(--primary);
+      padding: 10px 12px; border-radius: 0 10px 10px 0; font-size: 14px; color: #334155;
+    }
+    .feature-list li.security { border-left-color: var(--accent-green); background: #f0fdf4; }
+    .feature-list b { color: var(--text); display: block; margin-bottom: 2px; font-size: 14.5px; font-weight: 700; }
+
+    .tabs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 9px; margin-top: 10px; }
+    .tab-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #ffffff; }
+    .tab-box-header { font-weight: 800; font-size: 14px; margin-bottom: 4px; color: var(--dark); }
+    .tab-box p { font-size: 13px; margin-bottom: 0; }
+
+    .steps { counter-reset: step; list-style: none; display: grid; gap: 8px; margin-top: 8px; }
+    .steps li { counter-increment: step; position: relative; padding: 10px 12px 10px 42px; background: #f8fafc; border-radius: 10px; font-size: 14px; border: 1px solid var(--border); }
+    .steps li::before {
+      content: counter(step); position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      width: 22px; height: 22px; background: var(--primary); color: #fff; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
     }
 
-    /* Заголовки явно оформлены блоками, а внутри текста используется обычный инлайновый <b> */
-    .section-heading {
-      display: block;
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--primary);
-      margin: 0 0 10px 0;
-    }
+    .btn-return { display: block; text-align: center; background: var(--primary); color: #fff; text-decoration: none; font-weight: 700; padding: 13px; border-radius: 12px; margin-top: 16px; }
 
-    b {
-      display: inline;
-      font-weight: 700;
-    }
-
-    .flow-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .step-box {
-      background: var(--surface-2);
-      border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-
-    .step-title {
-      font-weight: 800;
-      font-size: 15px;
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    ul {
-      margin: 6px 0 0 0;
-      padding-left: 20px;
-    }
-
-    li {
-      margin-bottom: 6px;
-    }
+    /* Тёмная тема в справке */
+    body.dark { --bg: #0b1220; --surface: #111a2e; --text: #e2e8f0; --dark: #e2e8f0; --muted: #94a3b8; --border: #1e293b; }
+    body.dark .toc-list a, body.dark .tab-box, body.dark .feature-list li, body.dark .steps li { background: #0f172a; color: #cbd5e1; }
+    body.dark .feature-list li.security { background: #052e16; }
+    body.dark .toc-list a:hover { background: #1e3a8a; }
+    body.dark p { color: #cbd5e1; }
+    body.dark .hero { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #0e7490 100%); }
   </style>
 </head>
 <body>
-  <header>
-    <a class="back-btn" href="index.html">← Назад в приложение</a>
-    <button class="theme-btn" id="helpThemeBtn" title="Сменить тему">🌙</button>
+
+  <div class="top-bar">
+    <a href="index.html" class="back-link">← Вернуться в органайзер</a>
+  </div>
+
+  <header class="hero">
+    <div class="hero-badge">Руководство пользователя</div>
+    <h1>Пульт руководителя</h1>
+    <p>Персональный мобильный органайзер для управления коллективом, быстрыми звонками, заметками и задачами в одном окне</p>
   </header>
 
-  <main>
-    <div class="hero-banner">
-      <h1>Boss Helper v3 — карманный помощник руководителя</h1>
-      <p>Все поручения, сотрудники и рабочие заметки всегда под рукой — работает без интернета прямо в телефоне.</p>
-    </div>
+  <main class="container">
 
-    <div class="feature-highlight">
-      <div class="section-heading">✨ Что нового в этой версии</div>
-      <p style="margin:0; font-size:14px;">
-        Появилась <b>тёмная тема</b> для комфортной работы вечером, удобная кнопка <b>корзины 🗑️</b> у каждой задачи и сотрудника, а также <b>минимальные боковые отступы</b>, чтобы на экране смартфона помещалось максимум текста.
-      </p>
-    </div>
+    <nav class="card" aria-label="Содержание">
+      <div class="toc-title">Содержание</div>
+      <ul class="toc-list">
+        <li><a href="#sec-1"><span class="toc-num">1</span> Назначение приложения</a></li>
+        <li><a href="#sec-2"><span class="toc-num">2</span> Приватность и плюсы PWA</a></li>
+        <li><a href="#sec-3"><span class="toc-num">3</span> Сквозная синхронизация вкладок</a></li>
+        <li><a href="#sec-4"><span class="toc-num">4</span> Обзор основных разделов</a></li>
+        <li><a href="#sec-5"><span class="toc-num">5</span> Как удобно работать со штатом 50+</a></li>
+        <li><a href="#sec-6"><span class="toc-num">6</span> Напоминания и резервная копия</a></li>
+        <li><a href="#sec-7"><span class="toc-num">7</span> Логика работы с задачами</a></li>
+      </ul>
+    </nav>
 
-    <div class="card">
-      <div class="section-heading">🔄 Логика работы с задачами: Создать → Отметить → Удалить</div>
-      <p style="margin:0 0 8px 0; font-size:14px;">
-        Жизненный цикл каждой задачи состоит из трёх простых шагов:
-      </p>
+    <section id="sec-1" class="card">
+      <h2>🎯 1. Назначение приложения</h2>
+      <p><b>«Пульт руководителя»</b> — это лёгкий персональный органайзер для смартфона, созданный для быстрого управления коллективом без громоздких таблиц и путаницы в мессенджерах.</p>
+      <p>Приложение объединяет в одном интерфейсе структурированный справочник работников по отделам, личные заметки по каждому сотруднику, единый список поручений и хронологическую ленту событий.</p>
+    </section>
 
-      <div class="flow-steps">
-        <div class="step-box">
-          <div class="step-title">1️⃣ Создать задачу</div>
-          <div style="font-size:14px;">
-            Введите текст поручения, при необходимости выберите <b>ответственного сотрудника</b> из списка и укажите <b>срок выполнения</b>. Нажмите <b>«+ Добавить задачу»</b> — задача сразу появится во вкладке <b>«Актуальные»</b> (а если дата сегодняшняя, то и в <b>«На сегодня»</b>).
-          </div>
+    <section id="sec-2" class="card">
+      <h2>🔒 2. Приватность данных и ключевые плюсы</h2>
+      <ul class="feature-list">
+        <li class="security">
+          <b>100% локальное хранение на телефоне пользователя</b>
+          Все контакты, личные заметки и рабочие задачи сохраняются исключительно во внутренней памяти вашего смартфона (в защищённой базе браузера IndexedDB). Данные никуда не отправляются, не загружаются на внешние серверы и недоступны ни разработчику, ни третьим лицам.
+        </li>
+        <li>
+          <b>Работа без интернета (PWA-технология)</b>
+          Приложение устанавливается на главный экран телефона через меню браузера («Добавить на главный экран» / «Установить приложение»), открывается на весь экран без адресной строки и полноценно работает даже в офлайн-режиме.
+        </li>
+        <li>
+          <b>Связь с сотрудником в одно касание</b>
+          Рядом с каждым именем расположены две кнопки быстрого действия: мгновенный вызов по мобильной связи или прямой переход в личный чат <b>Viber</b> без поиска контакта в мессенджере.
+        </li>
+      </ul>
+    </section>
+
+    <section id="sec-3" class="card">
+      <h2>🔗 3. Главная особенность: сквозная синхронизация</h2>
+      <p>В основе приложения лежит <b>единая связанная база данных</b>. Все четыре вкладки работают синхронно, поэтому любую информацию достаточно внести один раз — она сама отобразится везде, где нужна:</p>
+      <ul class="feature-list">
+        <li>
+          <b>Из карточки человека — в общий график</b>
+          Если открыть карточку сотрудника, записать по нему задачу и указать срок — поручение автоматически появится в общем списке дел, встанет на нужную дату в календаре и высветится на главном экране в день выполнения.
+        </li>
+        <li>
+          <b>Из задачи — мгновенно к человеку</b>
+          Нажатие на синюю плашку с фамилией сотрудника прямо внутри любой задачи сразу открывает его личную карточку, где видны его телефон, заметки и все остальные задачи по нему.
+        </li>
+        <li>
+          <b>Единый статус выполнения</b>
+          Если вычеркнуть задачу на главном экране, она автоматически отметится выполненной и в карточке работника, и в общем таскере, и в календаре.
+        </li>
+      </ul>
+    </section>
+
+    <section id="sec-4" class="card">
+      <h2>📱 4. Обзор основных разделов</h2>
+      <div class="tabs-grid">
+        <div class="tab-box">
+          <div class="tab-box-header">🏠 Вкладка «Сегодня»</div>
+          <p>Стартовый пульт дня: строка мгновенного поиска сотрудника, счётчик горящих дел на текущую дату (включая просроченные) и список прочих активных задач.</p>
         </div>
-
-        <div class="step-box">
-          <div class="step-title">2️⃣ Отметить выполненной</div>
-          <div style="font-size:14px;">
-            Когда поручение закрыто, нажмите на <b>квадратик-галочку слева</b> от текста. Задача автоматически зачеркнётся, уйдёт из списка актуальных и переместится во вкладку <b>«Выполненные»</b>, чтобы не мешать текущим делам. Если нажали случайно — снимите галочку там же, и задача вернётся в работу.
-          </div>
+        <div class="tab-box">
+          <div class="tab-box-header">👥 Вкладка «Коллектив»</div>
+          <p>Справочник с фильтрами по отделам (Воспитатели, Помощники, Техперсонал). По клику на имя снизу выезжает карточка с автосохраняемыми заметками и мини-таскером по человеку.</p>
         </div>
-
-        <div class="step-box">
-          <div class="step-title">3️⃣ Удалить из выполненных (или актуальных)</div>
-          <div style="font-size:14px;">
-            Чтобы окончательно очистить список от старых закрытых дел, перейдите на вкладку <b>«Выполненные»</b> и нажмите на значок <b>корзины 🗑️</b> справа от нужной задачи. После подтверждения запись полностью удалится из памяти телефона. Точно так же можно удалить любую ошибочно созданную задачу.
-          </div>
+        <div class="tab-box">
+          <div class="tab-box-header">☑️ Вкладка «Задачи»</div>
+          <p>Единый таскер с хронологической сортировкой и быстрым поиском сотрудника по первым буквам фамилии при постановке задачи.</p>
+        </div>
+        <div class="tab-box">
+          <div class="tab-box-header">📅 Вкладка «Календарь»</div>
+          <p>Компактная вертикальная лента вместо мелкой сетки на весь экран. Показывает только те даты, на которые запланированы конкретные задачи и мероприятия.</p>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <div class="section-heading">👥 Управление коллективом и заметками</div>
-      <ul style="font-size:14px;">
-        <li><b>Добавление сотрудников:</b> во вкладке <b>«Коллектив»</b> укажите имя, должность и телефон. После этого сотрудника можно выбирать при постановке задач и звонить ему прямо из списка.</li>
-        <li><b>Удаление сотрудников:</b> рядом с каждым человеком есть кнопка <b>корзины 🗑️</b>. При удалении сотрудника его имя убирается из базы, а его старые задачи остаются в списке без привязки.</li>
-        <li><b>Быстрые заметки:</b> используйте раздел <b>«Заметки»</b> для записей с планёрок и обходов. Ненужные заметки также удаляются через <b>корзину 🗑️</b>.</li>
+    <section id="sec-5" class="card">
+      <h2>⚡ 5. Как легко работать со штатом в 50+ человек</h2>
+      <p>Когда в подчинении полсотни сотрудников, листать длинные списки вручную не нужно — приложение решает эту задачу тремя способами:</p>
+      <ul class="feature-list">
+        <li>
+          <b>Мгновенный поиск на стартовом экране</b>
+          Достаточно ввести 2–3 первые буквы фамилии или номер группы в строку поиска на вкладке «Сегодня», чтобы сразу получить карточку нужного человека.
+        </li>
+        <li>
+          <b>Живой подбор сотрудника в задачах</b>
+          При создании задачи на вкладке «Задачи» достаточно начать вводить фамилию в поле «Сотрудник» — подсказка сразу отфильтрует нужного работника из всего штата.
+        </li>
+        <li>
+          <b>Постановка задачи прямо из карточки сотрудника</b>
+          Если вы уже открыли карточку работника, задачу можно записать прямо внутри неё — привязка сработает автоматически.
+        </li>
       </ul>
-    </div>
+    </section>
 
-    <div class="card">
-      <div class="section-heading">💾 Сохранность данных</div>
-      <p style="margin:0; font-size:14px;">
-        Все записи хранятся локально в памяти вашего браузера (<b>localStorage</b>). Во вкладке <b>«Сводка»</b> вы всегда можете скачать резервную копию в файл <b>JSON</b> и при необходимости восстановить её на новом устройстве.
-      </p>
-    </div>
+    <section id="sec-6" class="card">
+      <h2>🔔 6. Напоминания в телефон и резервная копия</h2>
+      <ul class="feature-list">
+        <li>
+          <b>Как работают звуковые напоминания (кнопка 🔔)</b>
+          Рядом с каждой задачей, у которой указана дата, есть значок колокольчика. При нажатии телефон предложит скачать небольшой файл календаря (<code>reminder.ics</code>) — согласитесь на скачивание, нажмите <b>«Открыть»</b> и подтвердите сохранение. Событие добавится в штатный Календарь смартфона со звуковым сигналом (по умолчанию на 09:00, но при сохранении можно выбрать любое время), и уведомление сработает даже при закрытом приложении.
+        </li>
+        <li>
+          <b>Кнопка «💾 Бэкап» в верхней панели</b>
+          В один клик позволяет скачать резервную копию всех контактов, заметок и задач в единый файл (удобно переслать его себе в «Избранное» в Viber), чтобы при смене телефона или очистке памяти браузера ничего не пропало.
+        </li>
+      </ul>
+    </section>
+
+    <section id="sec-7" class="card">
+      <h2>🧩 7. Логика работы с задачами</h2>
+      <p>Жизненный цикл задачи простой и предсказуемый: <b>создать → отметить → удалить из выполненных</b>. Ниже — по шагам.</p>
+
+      <h4 style="font-size:14px; font-weight:800; color:var(--dark); margin:12px 0 4px;">Создать задачу</h4>
+      <ol class="steps">
+        <li>Нажмите оранжевую кнопку <b>«+ Задача»</b> в шапке или перейдите на вкладку <b>«Задачи»</b>.</li>
+        <li>Введите текст поручения в поле «Что нужно сделать...».</li>
+        <li>При желании укажите дату в поле «Срок / Дата».</li>
+        <li>При желании начните вводить фамилию сотрудника в поле «Сотрудник» — выберите его из выпадающей подсказки.</li>
+        <li>Нажмите <b>«Добавить задачу»</b>. Задача появится в списке «В работе», а при указанной дате — ещё и в календаре, и на «Сегодня».</li>
+      </ol>
+
+      <h4 style="font-size:14px; font-weight:800; color:var(--dark); margin:14px 0 4px;">Отметить выполненной</h4>
+      <ol class="steps">
+        <li>Поставьте галочку слева от текста задачи — она мгновенно переедет в блок <b>«Выполнено»</b> и вычеркнется во всех вкладках.</li>
+        <li>Повторный клик по галочке вернёт задачу обратно в «В работе» — если отметили случайно.</li>
+      </ol>
+
+      <h4 style="font-size:14px; font-weight:800; color:var(--dark); margin:14px 0 4px;">Удалить из выполненных</h4>
+      <ol class="steps">
+        <li>В блоке <b>«Выполнено»</b> у каждой задачи справа появилась красная кнопка <b>🗑</b>.</li>
+        <li>Нажмите её и подтвердите удаление — задача исчезнет из базы навсегда. Это нужно, чтобы список выполненных не разрастался.</li>
+      </ol>
+
+      <h4 style="font-size:14px; font-weight:800; color:var(--dark); margin:14px 0 4px;">Редактировать задачу</h4>
+      <ol class="steps">
+        <li>У активной (невыполненной) задачи справа есть кнопка <b>✏️</b>.</li>
+        <li>Нажмите её — текст, дата и сотрудник станут редактируемыми прямо в строке.</li>
+        <li>Измените нужное и нажмите <b>«Сохранить»</b> (или «Отмена», чтобы не менять).</li>
+      </ol>
+
+      <p style="margin-top:10px;">💡 <b>Совет:</b> удалять можно только выполненные задачи — активные сначала отметьте галочкой, чтобы случайно не потерять рабочее поручение.</p>
+    </section>
+
+    <a href="index.html" class="btn-return">← Вернуться в «Пульт руководителя»</a>
+
   </main>
 
   <script>
-    const THEME_KEY = 'boss_helper_theme';
-    function applyHelpTheme(t) {
-      document.documentElement.setAttribute('data-theme', t);
-      document.getElementById('helpThemeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+    // Перенос темы из органайзера в справку
+    if (localStorage.getItem('boss_helper_theme') === 'dark') {
+      document.body.classList.add('dark');
     }
-    applyHelpTheme(localStorage.getItem(THEME_KEY) || 'light');
-    document.getElementById('helpThemeBtn').addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(THEME_KEY, next);
-      applyHelpTheme(next);
-    });
   </script>
 </body>
 </html>

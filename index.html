@@ -1,870 +1,877 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#ff6b00" id="theme-color-meta" />
-  <title>Boss Helper v3</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1e293b">
+  <title>Пульт руководителя</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
   <style>
     :root {
-      --bg: #f4f5f7;
+      --bg: #f1f5f9;
       --surface: #ffffff;
-      --surface-2: #eef0f4;
-      --text: #1c1e21;
-      --text-muted: #65676b;
-      --border: #dcdfe6;
-      --primary: #ff6b00;
-      --primary-hover: #e05e00;
-      --primary-soft: rgba(255, 107, 0, 0.14);
-      --danger: #e53935;
-      --danger-soft: rgba(229, 57, 53, 0.12);
-      --success: #2e7d32;
-      --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      --nav-bg: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --call: #16a34a;
+      --viber: #7c3aed;
+      --danger: #dc2626;
+      --radius: 14px;
+      --accent-orange: #f97316;
+      --grad-hero: linear-gradient(135deg, #6366f1 0%, #8b5cf6 40%, #06b6d4 100%);
     }
 
-    html[data-theme="dark"] {
-      --bg: #121316;
-      --surface: #1e2025;
-      --surface-2: #282b32;
-      --text: #f0f2f5;
-      --text-muted: #9aa0a6;
-      --border: #32363f;
-      --primary: #ff7b1c;
-      --primary-hover: #ff9244;
-      --primary-soft: rgba(255, 123, 28, 0.22);
-      --danger: #ff5252;
-      --danger-soft: rgba(255, 82, 82, 0.18);
-      --success: #66bb6a;
-      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-      --nav-bg: #191b20;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; transition: background .2s, color .2s; }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+    /* Тёмная тема */
+    body.dark {
+      --bg: #0b1220;
+      --surface: #111a2e;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --call: #22c55e;
+      --viber: #a78bfa;
+      --danger: #f87171;
+      --accent-orange: #fb923c;
     }
+    body.dark .app-header { background: #0b1220; }
+    body.dark input, body.dark select, body.dark textarea { background: #0f172a; color: var(--text); border-color: var(--border); }
+    body.dark .card-block, body.dark .staff-card, body.dark .agenda-day, body.dark .task-form { background: var(--surface); }
+    body.dark .tag { background: #1e293b; color: #cbd5e1; }
+    body.dark .tag.overdue { background: #7f1d1d; color: #fecaca; }
+    body.dark .tag.person { background: #1e3a8a; color: #bfdbfe; }
+    body.dark .badge { background: #1e3a8a; color: #93c5fd; }
+    body.dark .pill { background: var(--surface); color: var(--muted); }
+    body.dark .pill.active { background: var(--primary); color: #fff; }
+    body.dark .bottom-nav { background: #0f172a; border-top-color: var(--border); }
+    body.dark .nav-btn.active { background: linear-gradient(180deg, #1d4ed8, #2563eb); }
+    body.dark dialog.bottom-sheet { background: var(--surface); color: var(--text); }
+    body.dark .btn-close { background: #1e293b; color: var(--text); }
+    body.dark .person-option:hover { background: #1e3a8a; }
+    body.dark .person-dropdown { background: var(--surface); border-color: var(--border); }
+    body.dark .toc-list a, body.dark .tab-box { background: #0f172a; border-color: var(--border); color: var(--text); }
+    body.dark .feature-list li { background: #0f172a; color: #cbd5e1; }
+    body.dark .feature-list li.security { background: #052e16; }
+    body.dark .hero { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #0e7490 100%); }
+    body.dark .btn-sm { background: rgba(255,255,255,0.1); }
 
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 78px;
-      line-height: 1.45;
-      transition: background 0.2s, color 0.2s;
+    /* Шапка */
+    .app-header {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--grad-hero); color: #fff;
+      padding: 12px 10px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 12px rgba(15,23,42,0.25);
     }
+    .app-header h1 { font-size: 17px; font-weight: 700; letter-spacing: .2px; }
+    .header-actions { display: flex; gap: 5px; align-items: center; }
+    .btn-sm {
+      background: rgba(255,255,255,0.18); color: #fff; border: none;
+      padding: 7px 9px; border-radius: 8px; font-size: 13px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+      transition: background .15s;
+    }
+    .btn-sm:hover { background: rgba(255,255,255,0.28); }
+    .btn-sm.accent { background: var(--accent-orange); font-weight: 700; padding: 7px 11px; color: #fff; }
+    .btn-sm.accent:hover { background: #ea580c; }
+    .btn-sm.help { font-weight: 800; min-width: 30px; }
+    .btn-sm.theme { min-width: 32px; }
 
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      box-shadow: var(--shadow);
-    }
-
-    .app-title {
-      font-size: 18px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .app-title span.badge {
-      font-size: 11px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .icon-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 15px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .icon-btn:active {
-      transform: scale(0.96);
-    }
-
-    main {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 8px 6px;
-    }
-
-    .section {
-      display: none;
-    }
-
-    .section.active {
-      display: block;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 10px;
-      margin-bottom: 10px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-header-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin: 0 0 8px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .form-row {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .form-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
+    /* Контент — минимальные отступы */
+    .app-content { max-width: 640px; margin: 0 auto; padding: 8px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.15s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     input, select, textarea {
-      width: 100%;
-      padding: 10px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 15px;
-      font-family: inherit;
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 15px; background: var(--surface); color: var(--text);
     }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
 
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: var(--surface);
+    .card-block {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 12px; margin-top: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
     }
+    .card-block h2 { font-size: 15px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: #dbeafe; color: var(--primary); padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+
+    .filter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+    .pill {
+      white-space: nowrap; padding: 7px 13px; border-radius: 20px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 13px; cursor: pointer;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+
+    .staff-card {
+      background: var(--surface); border-radius: var(--radius); padding: 11px 12px;
+      margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05); gap: 8px;
+    }
+    .staff-info { flex: 1; cursor: pointer; min-width: 0; }
+    .staff-name { font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+    .staff-meta { font-size: 12.5px; color: var(--muted); }
+    .task-dot { color: var(--primary); font-weight: 600; }
+    .staff-quick-call { display: flex; gap: 6px; }
+    .btn-icon {
+      width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center;
+      justify-content: center; text-decoration: none; font-size: 16px; color: #fff;
+    }
+    .btn-icon.call { background: var(--call); }
+    .btn-icon.viber { background: var(--viber); }
+
+    .task-list { list-style: none; }
+    .task-item {
+      display: flex; align-items: flex-start; gap: 8px; padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .task-item:last-child { border-bottom: none; }
+    .task-item input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .task-body { flex: 1; min-width: 0; }
+    .task-text { font-size: 14.5px; line-height: 1.35; word-break: break-word; }
+    .task-item.done .task-text { text-decoration: line-through; color: var(--muted); }
+    .task-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .tag {
+      font-size: 12px; padding: 3px 8px; border-radius: 6px; background: #f1f5f9;
+      color: var(--muted); border: none;
+    }
+    .tag.overdue { background: #fee2e2; color: var(--danger); font-weight: 600; }
+    .tag.person { background: #eff6ff; color: var(--primary); font-weight: 600; cursor: pointer; }
+    .btn-ics, .btn-edit, .btn-del {
+      background: none; border: none; font-size: 16px; cursor: pointer; padding: 4px;
+      opacity: 0.8; transition: opacity .15s;
+    }
+    .btn-ics:hover, .btn-edit:hover, .btn-del:hover { opacity: 1; }
+    .btn-del { color: var(--danger); }
+    .task-actions { display: flex; flex-direction: column; gap: 2px; align-items: center; }
+
+    /* Inline-редактор задачи */
+    .task-edit-form {
+      display: grid; gap: 6px; background: var(--surface); padding: 10px;
+      border: 1px solid var(--primary); border-radius: 10px; margin: 4px 0;
+    }
+    .task-edit-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .task-edit-form .edit-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .task-edit-form button { padding: 9px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .task-edit-form .save-btn { background: var(--primary); color: #fff; }
+    .task-edit-form .cancel-btn { background: #e2e8f0; color: var(--text); }
+    body.dark .task-edit-form .cancel-btn { background: #334155; color: #e2e8f0; }
+
+    .task-form { display: grid; gap: 8px; background: var(--surface); padding: 10px; border-radius: var(--radius); margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .form-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; position: relative; }
+    .field-label { font-size: 11px; font-weight: 700; color: var(--muted); padding-left: 2px; }
+    .person-picker-wrap { position: relative; }
+    .person-clear-btn {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: #e2e8f0; border: none; width: 22px; height: 22px; border-radius: 50%;
+      font-size: 12px; color: var(--muted); cursor: pointer; display: none;
+    }
+    body.dark .person-clear-btn { background: #334155; color: #e2e8f0; }
+    .person-clear-btn.visible { display: flex; align-items: center; justify-content: center; }
+    .person-dropdown {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18); max-height: 190px; overflow-y: auto;
+      display: none;
+    }
+    .person-dropdown.open { display: block; }
+    .person-option { padding: 10px 12px; font-size: 14px; cursor: pointer; border-bottom: 1px solid var(--border); }
+    .person-option:last-child { border-bottom: none; }
+    .person-option:hover, .person-option:active { background: #eff6ff; }
+    .person-option small { display: block; font-size: 11.5px; color: var(--muted); }
 
     .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 100%;
+      background: var(--primary); color: #fff; border: none; padding: 11px;
+      border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer;
     }
 
-    .btn-primary:active {
-      background: var(--primary-hover);
+    .agenda-day { background: var(--surface); border-radius: var(--radius); padding: 11px 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .agenda-date { font-weight: 700; font-size: 14px; color: var(--primary); margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+    .agenda-date.overdue { color: var(--danger); }
+    .agenda-items { list-style: none; font-size: 14px; display: grid; gap: 5px; }
+
+    .fab-add {
+      position: fixed; bottom: 78px; right: 12px; background: var(--accent-orange); color: #fff;
+      border: none; padding: 12px 18px; border-radius: 24px; font-size: 14px; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(249,115,22,0.45); cursor: pointer; z-index: 15;
     }
 
-    .filter-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
+    /* Нижняя навигация — активная вкладка с фоном */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 20;
     }
-
-    .chip {
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .task-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 8px;
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      box-shadow: var(--shadow);
-    }
-
-    .task-item.done {
-      opacity: 0.72;
-    }
-
-    .task-item.done .task-text {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .task-check {
-      width: 22px;
-      height: 22px;
-      margin-top: 2px;
-      accent-color: var(--primary);
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-
-    .task-body {
-      flex: 1;
-      min-width: 0;
-      word-wrap: break-word;
-    }
-
-    .task-text {
-      font-size: 15px;
-      margin-bottom: 5px;
-      line-height: 1.4;
-    }
-
-    .task-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .tag {
-      background: var(--surface-2);
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 600;
-    }
-
-    .tag.date-today {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    .tag.date-overdue {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    .trash-btn {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: none;
-      border-radius: 9px;
-      width: 34px;
-      height: 34px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      font-size: 16px;
-    }
-
-    .trash-btn:active {
-      transform: scale(0.92);
-    }
-
-    .staff-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 7px;
-    }
-
-    .staff-info {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .staff-name {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .staff-role {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .note-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 8px;
-      margin-bottom: 7px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .note-content {
-      flex: 1;
-      white-space: pre-wrap;
-      font-size: 14px;
-    }
-
-    .note-date {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 24px 10px;
-      color: var(--text-muted);
-      font-size: 14px;
-    }
-
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--nav-bg);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
-      z-index: 30;
-      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
-    }
-
     .nav-btn {
-      background: transparent;
-      border: none;
-      border-radius: 11px;
-      padding: 6px 2px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      background: none; border: none; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; color: var(--muted); cursor: pointer;
+      position: relative; transition: background .15s, color .15s;
     }
-
-    .nav-btn .nav-icon {
-      font-size: 18px;
-      line-height: 1.1;
-    }
-
     .nav-btn.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 800;
-      box-shadow: inset 0 0 0 1.5px var(--primary);
+      background: linear-gradient(180deg, #2563eb, #1d4ed8);
+      color: #fff; font-weight: 700;
     }
+    .nav-btn.active .nav-icon { filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+    .nav-btn:not(.active):hover { color: var(--accent-orange); }
+    .nav-icon { font-size: 19px; }
+    .nav-label { font-size: 11px; }
+
+    dialog.bottom-sheet {
+      margin: auto auto 0 auto; width: 100%; max-width: 640px;
+      border: none; border-radius: 20px 20px 0 0; padding: 16px;
+      background: var(--surface); color: var(--text);
+      box-shadow: 0 -4px 25px rgba(0,0,0,0.25);
+      max-height: 88vh; overflow-y: auto;
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+    .sheet-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 8px; }
+    .sheet-header h3 { font-size: 18px; }
+    .sheet-header p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .btn-close { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+    .sheet-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .action-btn {
+      text-align: center; padding: 11px; border-radius: 10px; color: #fff;
+      text-decoration: none; font-weight: 700; font-size: 14px; border: none; cursor: pointer;
+    }
+    .action-btn.call { background: var(--call); }
+    .action-btn.viber { background: var(--viber); }
+    .action-btn.del { background: var(--danger); }
+    .sheet-section { margin-top: 12px; }
+    .sheet-section label, .sheet-section h4 { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .inline-form { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; margin-bottom: 8px; }
+    .inline-form input[type="date"] { width: 130px; padding: 8px; font-size: 13px; }
+    .inline-form button { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-size: 18px; cursor: pointer; }
+    .empty-msg { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 0; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="app-title">
-      <span>📋 Boss Helper</span>
-      <span class="badge">v3</span>
-    </div>
+
+  <header class="app-header">
+    <h1 id="screen-title">Сегодня</h1>
     <div class="header-actions">
-      <button class="icon-btn" id="themeToggle" title="Переключить тему">🌙</button>
-      <a class="icon-btn" href="help.html" title="Справка и презентация">❓ Справка</a>
+      <button type="button" class="btn-sm theme" id="btn-theme" title="Переключить тему">🌙</button>
+      <a href="help.html" class="btn-sm help" title="Справка и инструкция">?</a>
+      <button type="button" class="btn-sm" id="btn-export" title="Скачать резервную копию">💾</button>
+      <button type="button" class="btn-sm accent" id="btn-jump-task">+ Задача</button>
     </div>
   </header>
 
-  <main>
-    <!-- ЗАДАЧИ -->
-    <section id="sec-tasks" class="section active">
-      <div class="card">
-        <div class="card-header-title">Новая задача</div>
+  <main class="app-content">
+
+    <section id="view-today" class="view active" data-title="Сегодня">
+      <input type="search" id="global-search" placeholder="🔍 Быстрый поиск сотрудника (ФИО, группа)...">
+      <div id="search-results" style="margin-top: 8px;"></div>
+
+      <div class="card-block">
+        <h2>Дела на сегодня <span class="badge" id="today-count">0</span></h2>
+        <ul class="task-list" id="today-tasks-list"></ul>
+      </div>
+
+      <div class="card-block">
+        <h2>Прочие активные задачи</h2>
+        <ul class="task-list" id="other-tasks-list"></ul>
+      </div>
+    </section>
+
+    <section id="view-staff" class="view" data-title="Коллектив">
+      <nav class="filter-pills" id="department-filters">
+        <button type="button" class="pill active" data-dept="all">Все</button>
+        <button type="button" class="pill" data-dept="Воспитатели">Воспитатели</button>
+        <button type="button" class="pill" data-dept="Помощники">Помощники</button>
+        <button type="button" class="pill" data-dept="Техперсонал">Техперсонал</button>
+      </nav>
+      <div id="staff-list"></div>
+      <button type="button" class="fab-add" id="btn-open-add-staff">+ Сотрудник</button>
+    </section>
+
+    <section id="view-tasks" class="view" data-title="Задачи">
+      <form class="task-form" id="quick-task-form" autocomplete="off">
+        <input type="text" id="new-task-text" placeholder="Что нужно сделать..." required>
         <div class="form-row">
-          <input type="text" id="taskText" placeholder="Что нужно сделать или проконтролировать?" />
-          <div class="form-grid-2">
-            <select id="taskStaff">
-              <option value="">Без привязки</option>
-            </select>
-            <input type="date" id="taskDate" />
+          <div class="field-group">
+            <label class="field-label" for="new-task-date">Срок / Дата</label>
+            <input type="date" id="new-task-date">
           </div>
-          <button class="btn-primary" id="addTaskBtn">+ Добавить задачу</button>
-        </div>
-      </div>
-
-      <div class="filter-bar">
-        <button class="chip active" data-filter="active">Актуальные</button>
-        <button class="chip" data-filter="today">На сегодня</button>
-        <button class="chip" data-filter="done">Выполненные</button>
-        <button class="chip" data-filter="all">Все</button>
-      </div>
-
-      <div id="taskList" class="task-list"></div>
-    </section>
-
-    <!-- КОЛЛЕКТИВ -->
-    <section id="sec-staff" class="section">
-      <div class="card">
-        <div class="card-header-title">Добавить сотрудника</div>
-        <div class="form-row">
-          <input type="text" id="staffName" placeholder="ФИО или имя сотрудника" />
-          <div class="form-grid-2">
-            <input type="text" id="staffRole" placeholder="Должность / группа" />
-            <input type="tel" id="staffPhone" placeholder="Телефон (необяз.)" />
+          <div class="field-group">
+            <label class="field-label" for="new-task-person-search">Сотрудник (поиск)</label>
+            <div class="person-picker-wrap">
+              <input type="text" id="new-task-person-search" placeholder="Начните вводить ФИО..." style="padding-right: 32px;">
+              <input type="hidden" id="new-task-person-id" value="">
+              <button type="button" class="person-clear-btn" id="btn-clear-person" title="Сбросить выбор">✕</button>
+              <div class="person-dropdown" id="person-dropdown"></div>
+            </div>
           </div>
-          <button class="btn-primary" id="addStaffBtn">+ Сохранить сотрудника</button>
         </div>
+        <button type="submit" class="btn-primary">Добавить задачу</button>
+      </form>
+
+      <div class="card-block">
+        <h2>В работе (сначала срочные)</h2>
+        <ul class="task-list" id="open-tasks-list"></ul>
       </div>
 
-      <div id="staffList"></div>
+      <div class="card-block">
+        <h2>Выполнено <span class="badge" id="done-count">0</span></h2>
+        <ul class="task-list" id="done-tasks-list"></ul>
+      </div>
     </section>
 
-    <!-- ЗАМЕТКИ -->
-    <section id="sec-notes" class="section">
-      <div class="card">
-        <div class="card-header-title">Быстрая заметка</div>
-        <div class="form-row">
-          <textarea id="noteText" rows="3" placeholder="Запишите мысль, итоги планерки или важный номер..."></textarea>
-          <button class="btn-primary" id="addNoteBtn">+ Сохранить заметку</button>
-        </div>
-      </div>
-
-      <div id="noteList"></div>
+    <section id="view-calendar" class="view" data-title="Календарь">
+      <div id="calendar-agenda"></div>
     </section>
 
-    <!-- СВОДКА / ДАННЫЕ -->
-    <section id="sec-summary" class="section">
-      <div class="card">
-        <div class="card-header-title">Сводка по работе</div>
-        <div id="statsBlock" style="font-size:14px; line-height:1.7;"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header-title">Резервная копия и тема</div>
-        <div class="form-row">
-          <button class="icon-btn" id="exportBtn" style="width:100%; padding:10px;">📤 Скачать копию данных (JSON)</button>
-          <label class="icon-btn" style="width:100%; padding:10px; cursor:pointer;">
-            📥 Загрузить из копии (JSON)
-            <input type="file" id="importInput" accept=".json" style="display:none;" />
-          </label>
-        </div>
-      </div>
-    </section>
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-target="sec-tasks">
-      <span class="nav-icon">✅</span>
-      <span>Задачи</span>
+    <button type="button" class="nav-btn active" data-target="view-today">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Сегодня</span>
     </button>
-    <button class="nav-btn" data-target="sec-staff">
+    <button type="button" class="nav-btn" data-target="view-staff">
       <span class="nav-icon">👥</span>
-      <span>Коллектив</span>
+      <span class="nav-label">Коллектив</span>
     </button>
-    <button class="nav-btn" data-target="sec-notes">
-      <span class="nav-icon">📝</span>
-      <span>Заметки</span>
+    <button type="button" class="nav-btn" data-target="view-tasks">
+      <span class="nav-icon">☑️</span>
+      <span class="nav-label">Задачи</span>
     </button>
-    <button class="nav-btn" data-target="sec-summary">
-      <span class="nav-icon">📊</span>
-      <span>Сводка</span>
+    <button type="button" class="nav-btn" data-target="view-calendar">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">Календарь</span>
     </button>
   </nav>
 
+  <dialog id="staff-modal" class="bottom-sheet">
+    <div class="sheet-header">
+      <div>
+        <h3 id="modal-staff-name"></h3>
+        <p id="modal-staff-role"></p>
+      </div>
+      <button type="button" class="btn-close" id="close-staff-modal">✕</button>
+    </div>
+
+    <div class="sheet-actions">
+      <a href="#" id="modal-btn-call" class="action-btn call">📞 Позвонить</a>
+      <a href="#" id="modal-btn-viber" class="action-btn viber">💬 Viber</a>
+      <button type="button" id="modal-btn-delete" class="action-btn del">🗑 Удалить</button>
+    </div>
+
+    <div class="sheet-section">
+      <label for="modal-staff-notes">Заметки по сотруднику (сохраняются автоматически)</label>
+      <textarea id="modal-staff-notes" rows="3" placeholder="Отгулы, особенности, важные пометки..."></textarea>
+    </div>
+
+    <div class="sheet-section">
+      <h4>Задачи по этому сотруднику</h4>
+      <form id="modal-add-task-form" class="inline-form">
+        <input type="text" id="modal-task-input" placeholder="Новая задача..." required>
+        <input type="date" id="modal-task-date">
+        <button type="submit">+</button>
+      </form>
+      <ul class="task-list" id="modal-staff-tasks"></ul>
+    </div>
+  </dialog>
+
+  <dialog id="add-staff-modal" class="bottom-sheet">
+    <div class="sheet-header">
+      <h3>Новый сотрудник</h3>
+      <button type="button" class="btn-close" id="close-add-staff">✕</button>
+    </div>
+    <form id="add-staff-form" style="display: grid; gap: 10px;">
+      <input type="text" id="inp-staff-name" placeholder="ФИО полностью" required>
+      <select id="inp-staff-dept">
+        <option value="Воспитатели">Воспитатели</option>
+        <option value="Помощники">Помощники</option>
+        <option value="Техперсонал">Техперсонал</option>
+      </select>
+      <input type="text" id="inp-staff-role" placeholder="Группа или должность (напр. Группа №3)" required>
+      <input type="tel" id="inp-staff-phone" placeholder="Телефон (+375...)" required>
+      <button type="submit" class="btn-primary">Сохранить сотрудника</button>
+    </form>
+  </dialog>
+
   <script>
-    const STORAGE_KEY = 'boss_helper_data_v3';
-    const THEME_KEY = 'boss_helper_theme';
-
-    let state = {
-      tasks: [],
-      staff: [],
-      notes: []
-    };
-    let currentFilter = 'active';
-
-    function todayISO() {
-      const d = new Date();
-      const offset = d.getTimezoneOffset() * 60000;
-      return new Date(d.getTime() - offset).toISOString().split('T')[0];
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
 
-    function formatDateRu(iso) {
-      if (!iso) return '';
+    const DB_NAME = 'BossHelperDB';
+    const STORE_NAME = 'app_state';
+    const STORAGE_KEY = 'kindergarten_head_v1';
+    const THEME_KEY = 'boss_helper_theme';
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    const defaultData = {
+      staff: [
+        { id: 'emp_1', name: 'Иванова Мария Петровна', dept: 'Воспитатели', role: 'Группа №4', phone: '+375291112233', notes: 'Просила отгул в пятницу после обеда.' },
+        { id: 'emp_2', name: 'Ковалёва Елена Сергеевна', dept: 'Помощники', role: 'Группа №2', phone: '+375292223344', notes: '' },
+        { id: 'emp_3', name: 'Петрович Сергей Николаевич', dept: 'Техперсонал', role: 'Дворник / хозчасть', phone: '+375293334455', notes: 'Заказать соль/песок к гололёду.' }
+      ],
+      tasks: [
+        { id: 't_1', text: 'Подписать график отпусков', date: todayStr, personId: 'emp_1', done: false },
+        { id: 't_2', text: 'Проверить готовность актового зала к утреннику', date: todayStr, personId: '', done: false },
+        { id: 't_3', text: 'Согласовать закупку инвентаря', date: '', personId: 'emp_3', done: false }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+    let idb = null;
+
+    // === ТЕМА ===
+    function applyTheme(theme) {
+      document.body.classList.toggle('dark', theme === 'dark');
+      const btn = document.getElementById('btn-theme');
+      if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      localStorage.setItem(THEME_KEY, theme);
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const next = document.body.classList.contains('dark') ? 'light' : 'dark';
+      applyTheme(next);
+    });
+
+    function initDB() {
+      if (!window.indexedDB) { renderAll(); return; }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      };
+      req.onsuccess = (e) => {
+        idb = e.target.result;
+        const tx = idb.transaction(STORE_NAME, 'readonly');
+        const getReq = tx.objectStore(STORE_NAME).get(STORAGE_KEY);
+        getReq.onsuccess = () => {
+          if (getReq.result) {
+            state = getReq.result;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } else {
+            persistToIDB();
+          }
+          renderAll();
+        };
+      };
+      req.onerror = () => renderAll();
+    }
+
+    function persistToIDB() {
+      if (!idb) return;
+      try {
+        const tx = idb.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(state, STORAGE_KEY);
+      } catch (err) {}
+    }
+
+    function saveState(rerender = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      persistToIDB();
+      if (rerender) renderAll();
+    }
+
+    function sortTasksByDate(tasks) {
+      return [...tasks].sort((a, b) => {
+        if (a.date && b.date) return a.date.localeCompare(b.date);
+        if (a.date && !b.date) return -1;
+        if (!a.date && b.date) return 1;
+        return 0;
+      });
+    }
+
+    let currentDept = 'all';
+    let activeStaffId = null;
+    let editingTaskId = null;
+
+    function switchView(targetId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById(targetId);
+      target.classList.add('active');
+      document.querySelector(`.nav-btn[data-target="${targetId}"]`).classList.add('active');
+      document.getElementById('screen-title').textContent = target.dataset.title;
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.target));
+    });
+
+    document.getElementById('btn-jump-task').addEventListener('click', () => {
+      switchView('view-tasks');
+      document.getElementById('new-task-text').focus();
+    });
+
+    // === ЗАДАЧА: рендер + редактирование + удаление ===
+    function createTaskElement(task) {
+      const person = state.staff.find(s => s.id === task.personId);
+      const isOverdue = task.date && task.date < todayStr && !task.done;
+      const li = document.createElement('li');
+      li.className = `task-item ${task.done ? 'done' : ''}`;
+      li.dataset.taskId = task.id;
+
+      if (editingTaskId === task.id) {
+        li.innerHTML = `
+          <form class="task-edit-form" style="flex:1;">
+            <input type="text" class="edit-text" value="${escapeAttr(task.text)}" required>
+            <div class="form-row">
+              <input type="date" class="edit-date" value="${task.date || ''}">
+              <input type="text" class="edit-person" placeholder="ФИО (необяз.)" value="${person ? escapeAttr(person.name) : ''}">
+            </div>
+            <div class="edit-actions">
+              <button type="submit" class="save-btn">Сохранить</button>
+              <button type="button" class="cancel-btn">Отмена</button>
+            </div>
+          </form>
+        `;
+        const form = li.querySelector('.task-edit-form');
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          task.text = form.querySelector('.edit-text').value.trim();
+          task.date = form.querySelector('.edit-date').value;
+          const pName = form.querySelector('.edit-person').value.trim().toLowerCase();
+          if (!pName) {
+            task.personId = '';
+          } else {
+            const found = state.staff.find(s => s.name.toLowerCase().includes(pName));
+            if (found) task.personId = found.id;
+          }
+          editingTaskId = null;
+          saveState();
+          if (activeStaffId) openStaffModal(activeStaffId);
+        });
+        form.querySelector('.cancel-btn').addEventListener('click', () => {
+          editingTaskId = null;
+          renderAll();
+          if (activeStaffId) openStaffModal(activeStaffId);
+        });
+        return li;
+      }
+
+      const shortName = person ? `${person.name.split(' ')[0]} ${person.name.split(' ')[1]?.[0] || ''}.` : '';
+      li.innerHTML = `
+        <input type="checkbox" ${task.done ? 'checked' : ''}>
+        <div class="task-body">
+          <div class="task-text">${escapeHtml(task.text)}</div>
+          <div class="task-tags">
+            ${task.date ? `<span class="tag ${isOverdue ? 'overdue' : ''}">📅 ${formatDate(task.date)}${isOverdue ? ' (просрочено)' : ''}</span>` : ''}
+            ${person ? `<button type="button" class="tag person">👤 ${escapeHtml(shortName)}</button>` : ''}
+          </div>
+        </div>
+        <div class="task-actions">
+          ${!task.done ? `<button type="button" class="btn-edit" title="Редактировать">✏️</button>` : ''}
+          ${task.date && !task.done ? `<button type="button" class="btn-ics" title="Напомнить в календаре">🔔</button>` : ''}
+          ${task.done ? `<button type="button" class="btn-del" title="Удалить задачу">🗑</button>` : ''}
+        </div>
+      `;
+
+      li.querySelector('input[type="checkbox"]').addEventListener('change', () => {
+        task.done = !task.done;
+        saveState();
+        if (activeStaffId) openStaffModal(activeStaffId);
+      });
+
+      const personBtn = li.querySelector('.tag.person');
+      if (personBtn && person) {
+        personBtn.addEventListener('click', () => openStaffModal(person.id));
+      }
+
+      const icsBtn = li.querySelector('.btn-ics');
+      if (icsBtn) icsBtn.addEventListener('click', () => downloadICS(task, person));
+
+      const editBtn = li.querySelector('.btn-edit');
+      if (editBtn) editBtn.addEventListener('click', () => {
+        editingTaskId = task.id;
+        renderAll();
+        if (activeStaffId) openStaffModal(activeStaffId);
+      });
+
+      const delBtn = li.querySelector('.btn-del');
+      if (delBtn) delBtn.addEventListener('click', () => {
+        if (!confirm('Удалить выполненную задачу?')) return;
+        state.tasks = state.tasks.filter(t => t.id !== task.id);
+        saveState();
+        if (activeStaffId) openStaffModal(activeStaffId);
+      });
+
+      return li;
+    }
+
+    function renderTaskList(containerId, tasksArray, emptyText) {
+      const ul = document.getElementById(containerId);
+      ul.innerHTML = '';
+      if (!tasksArray.length) {
+        ul.innerHTML = `<li class="empty-msg">${emptyText}</li>`;
+        return;
+      }
+      tasksArray.forEach(t => ul.appendChild(createTaskElement(t)));
+    }
+
+    // === ЖИВОЙ ПОИСК СОТРУДНИКА ===
+    const personSearchInput = document.getElementById('new-task-person-search');
+    const personIdHidden = document.getElementById('new-task-person-id');
+    const personDropdown = document.getElementById('person-dropdown');
+    const clearPersonBtn = document.getElementById('btn-clear-person');
+
+    function renderPersonDropdown(query = '') {
+      const q = query.trim().toLowerCase();
+      const matches = q
+        ? state.staff.filter(s => s.name.toLowerCase().includes(q) || s.role.toLowerCase().includes(q) || s.dept.toLowerCase().includes(q))
+        : state.staff.slice(0, 8);
+      personDropdown.innerHTML = '';
+      if (!matches.length) {
+        personDropdown.innerHTML = '<div class="person-option" style="color:var(--muted); cursor:default;">Никого не найдено</div>';
+      } else {
+        matches.forEach(p => {
+          const item = document.createElement('div');
+          item.className = 'person-option';
+          item.innerHTML = `<b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.dept)} • ${escapeHtml(p.role)}</small>`;
+          item.addEventListener('mousedown', (e) => { e.preventDefault(); selectPersonForTask(p); });
+          personDropdown.appendChild(item);
+        });
+      }
+      personDropdown.classList.add('open');
+    }
+
+    function selectPersonForTask(person) {
+      personIdHidden.value = person.id;
+      personSearchInput.value = `${person.name.split(' ')[0]} ${person.name.split(' ')[1]?.[0] || ''}. (${person.role})`;
+      clearPersonBtn.classList.add('visible');
+      personDropdown.classList.remove('open');
+    }
+
+    function clearPersonSelection() {
+      personIdHidden.value = '';
+      personSearchInput.value = '';
+      clearPersonBtn.classList.remove('visible');
+      personDropdown.classList.remove('open');
+    }
+
+    personSearchInput.addEventListener('focus', () => renderPersonDropdown(personIdHidden.value ? '' : personSearchInput.value));
+    personSearchInput.addEventListener('input', (e) => {
+      personIdHidden.value = '';
+      clearPersonBtn.classList.toggle('visible', e.target.value.length > 0);
+      renderPersonDropdown(e.target.value);
+    });
+    personSearchInput.addEventListener('blur', () => setTimeout(() => personDropdown.classList.remove('open'), 150));
+    clearPersonBtn.addEventListener('click', clearPersonSelection);
+
+    // === СОТРУДНИКИ ===
+    function createStaffCard(person) {
+      const openTasksCount = state.tasks.filter(t => t.personId === person.id && !t.done).length;
+      const cleanPhone = person.phone.replace(/[^+\d]/g, '');
+      const card = document.createElement('article');
+      card.className = 'staff-card';
+      card.innerHTML = `
+        <div class="staff-info">
+          <div class="staff-name">${escapeHtml(person.name)}</div>
+          <div class="staff-meta">${escapeHtml(person.dept)} • ${escapeHtml(person.role)} ${openTasksCount ? `<span class="task-dot">• ${openTasksCount} зад.</span>` : ''}</div>
+        </div>
+        <div class="staff-quick-call">
+          <a href="tel:${cleanPhone}" class="btn-icon call" aria-label="Позвонить">📞</a>
+          <a href="viber://chat?number=${encodeURIComponent(cleanPhone)}" class="btn-icon viber" aria-label="Viber">💬</a>
+        </div>
+      `;
+      card.querySelector('.staff-info').addEventListener('click', () => openStaffModal(person.id));
+      return card;
+    }
+
+    function openStaffModal(staffId) {
+      activeStaffId = staffId;
+      const person = state.staff.find(s => s.id === staffId);
+      if (!person) return;
+      const cleanPhone = person.phone.replace(/[^+\d]/g, '');
+      document.getElementById('modal-staff-name').textContent = person.name;
+      document.getElementById('modal-staff-role').textContent = `${person.dept} • ${person.role} (${person.phone})`;
+      document.getElementById('modal-btn-call').href = `tel:${cleanPhone}`;
+      document.getElementById('modal-btn-viber').href = `viber://chat?number=${encodeURIComponent(cleanPhone)}`;
+      document.getElementById('modal-staff-notes').value = person.notes || '';
+      const personTasks = sortTasksByDate(state.tasks.filter(t => t.personId === staffId && !t.done));
+      renderTaskList('modal-staff-tasks', personTasks, 'Активных задач по сотруднику нет');
+      const modal = document.getElementById('staff-modal');
+      if (!modal.open) modal.showModal();
+    }
+
+    document.getElementById('close-staff-modal').addEventListener('click', () => {
+      document.getElementById('staff-modal').close();
+      activeStaffId = null;
+    });
+
+    document.getElementById('modal-btn-delete').addEventListener('click', () => {
+      const person = state.staff.find(s => s.id === activeStaffId);
+      if (!person) return;
+      if (!confirm(`Удалить сотрудника «${person.name}»? Его задачи останутся, но без привязки.`)) return;
+      state.staff = state.staff.filter(s => s.id !== activeStaffId);
+      state.tasks.forEach(t => { if (t.personId === activeStaffId) t.personId = ''; });
+      document.getElementById('staff-modal').close();
+      activeStaffId = null;
+      saveState();
+    });
+
+    document.getElementById('modal-staff-notes').addEventListener('input', (e) => {
+      const person = state.staff.find(s => s.id === activeStaffId);
+      if (person) { person.notes = e.target.value; saveState(false); }
+    });
+
+    document.getElementById('modal-add-task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('modal-task-input');
+      const dateInput = document.getElementById('modal-task-date');
+      state.tasks.unshift({
+        id: 't_' + Date.now(),
+        text: input.value.trim(),
+        date: dateInput.value,
+        personId: activeStaffId,
+        done: false
+      });
+      input.value = ''; dateInput.value = '';
+      saveState();
+      openStaffModal(activeStaffId);
+    });
+
+    // === РЕНДЕР ===
+    function renderAll() {
+      const todayTasks = sortTasksByDate(state.tasks.filter(t => !t.done && t.date && t.date <= todayStr));
+      const otherOpen = sortTasksByDate(state.tasks.filter(t => !t.done && (!t.date || t.date > todayStr)));
+      document.getElementById('today-count').textContent = todayTasks.length;
+      renderTaskList('today-tasks-list', todayTasks, 'На сегодня задач нет');
+      renderTaskList('other-tasks-list', otherOpen, 'Других открытых задач нет');
+
+      const staffContainer = document.getElementById('staff-list');
+      staffContainer.innerHTML = '';
+      const filteredStaff = currentDept === 'all' ? state.staff : state.staff.filter(s => s.dept === currentDept);
+      if (!filteredStaff.length) {
+        staffContainer.innerHTML = '<div class="empty-msg">Сотрудников нет</div>';
+      } else {
+        filteredStaff.forEach(p => staffContainer.appendChild(createStaffCard(p)));
+      }
+
+      renderTaskList('open-tasks-list', sortTasksByDate(state.tasks.filter(t => !t.done)), 'Все задачи выполнены!');
+      const doneTasks = state.tasks.filter(t => t.done);
+      document.getElementById('done-count').textContent = doneTasks.length;
+      renderTaskList('done-tasks-list', doneTasks, 'Пока пусто');
+
+      const agenda = document.getElementById('calendar-agenda');
+      agenda.innerHTML = '';
+      const datedTasks = sortTasksByDate(state.tasks.filter(t => t.date && !t.done));
+      if (!datedTasks.length) {
+        agenda.innerHTML = '<div class="empty-msg">Нет запланированных задач с датами</div>';
+      } else {
+        const grouped = {};
+        datedTasks.forEach(t => { if (!grouped[t.date]) grouped[t.date] = []; grouped[t.date].push(t); });
+        Object.keys(grouped).forEach(date => {
+          const isOverdue = date < todayStr;
+          const dayDiv = document.createElement('div');
+          dayDiv.className = 'agenda-day';
+          dayDiv.innerHTML = `<div class="agenda-date ${isOverdue ? 'overdue' : ''}">${formatDate(date)}${isOverdue ? ' — просрочено' : ''}</div><ul class="agenda-items"></ul>`;
+          const ul = dayDiv.querySelector('ul');
+          grouped[date].forEach(t => {
+            const p = state.staff.find(s => s.id === t.personId);
+            const li = document.createElement('li');
+            li.textContent = `☑️ ${t.text}${p ? ` (${p.name.split(' ')[0]})` : ''}`;
+            ul.appendChild(li);
+          });
+          agenda.appendChild(dayDiv);
+        });
+      }
+    }
+
+    // === ФОРМЫ ===
+    document.getElementById('quick-task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = document.getElementById('new-task-text');
+      const date = document.getElementById('new-task-date');
+      state.tasks.unshift({
+        id: 't_' + Date.now(),
+        text: text.value.trim(),
+        date: date.value,
+        personId: personIdHidden.value,
+        done: false
+      });
+      text.value = ''; date.value = '';
+      clearPersonSelection();
+      saveState();
+    });
+
+    document.querySelectorAll('#department-filters .pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#department-filters .pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        currentDept = pill.dataset.dept;
+        renderAll();
+      });
+    });
+
+    document.getElementById('global-search').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const box = document.getElementById('search-results');
+      box.innerHTML = '';
+      if (!q) return;
+      const matches = state.staff.filter(s => s.name.toLowerCase().includes(q) || s.role.toLowerCase().includes(q));
+      matches.forEach(p => box.appendChild(createStaffCard(p)));
+    });
+
+    document.getElementById('btn-open-add-staff').addEventListener('click', () => document.getElementById('add-staff-modal').showModal());
+    document.getElementById('close-add-staff').addEventListener('click', () => document.getElementById('add-staff-modal').close());
+    document.getElementById('add-staff-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.staff.push({
+        id: 'emp_' + Date.now(),
+        name: document.getElementById('inp-staff-name').value.trim(),
+        dept: document.getElementById('inp-staff-dept').value,
+        role: document.getElementById('inp-staff-role').value.trim(),
+        phone: document.getElementById('inp-staff-phone').value.trim(),
+        notes: ''
+      });
+      e.target.reset();
+      document.getElementById('add-staff-modal').close();
+      saveState();
+    });
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup_boss_helper_${todayStr}.json`;
+      a.click();
+    });
+
+    function downloadICS(task, person) {
+      const d = task.date.replace(/-/g, '');
+      const title = person ? `${task.text} (${person.name})` : task.text;
+      const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT',
+        `DTSTART:${d}T090000`, `DTEND:${d}T093000`,
+        `SUMMARY:${title}`, 'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'END:VALARM',
+        'END:VEVENT', 'END:VCALENDAR'
+      ].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      a.download = 'reminder.ics';
+      a.click();
+    }
+
+    function formatDate(iso) {
+      if (iso === todayStr) return 'Сегодня';
       const [y, m, d] = iso.split('-');
       return `${d}.${m}.${y}`;
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('boss_helper_data_v2') || localStorage.getItem('boss_helper_data');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
-          state.staff = Array.isArray(parsed.staff) ? parsed.staff : [];
-          state.notes = Array.isArray(parsed.notes) ? parsed.notes : [];
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-    }
-
-    // Тема
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      const btn = document.getElementById('themeToggle');
-      const meta = document.getElementById('theme-color-meta');
-      if (theme === 'dark') {
-        btn.textContent = '☀️';
-        if (meta) meta.setAttribute('content', '#1e2025');
-      } else {
-        btn.textContent = '🌙';
-        if (meta) meta.setAttribute('content', '#ff6b00');
-      }
-    }
-
-    const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
-    applyTheme(savedTheme);
-
-    document.getElementById('themeToggle').addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      localStorage.setItem(THEME_KEY, next);
-      applyTheme(next);
-    });
-
-    // Навигация
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById(btn.dataset.target).classList.add('active');
-      });
-    });
-
-    // Фильтры задач
-    document.querySelectorAll('.chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        currentFilter = chip.dataset.filter;
-        renderTasks();
-      });
-    });
-
-    // Добавление задачи
-    document.getElementById('taskDate').value = todayISO();
-    document.getElementById('addTaskBtn').addEventListener('click', () => {
-      const textEl = document.getElementById('taskText');
-      const staffEl = document.getElementById('taskStaff');
-      const dateEl = document.getElementById('taskDate');
-      const text = textEl.value.trim();
-      if (!text) return;
-
-      state.tasks.push({
-        id: Date.now().toString(),
-        text,
-        staffId: staffEl.value || '',
-        date: dateEl.value || '',
-        done: false,
-        createdAt: Date.now()
-      });
-
-      textEl.value = '';
-      saveState();
-    });
-
-    function toggleTask(id) {
-      const t = state.tasks.find(x => x.id === id);
-      if (t) {
-        t.done = !t.done;
-        t.doneAt = t.done ? Date.now() : null;
-        saveState();
-      }
-    }
-
-    function deleteTask(id) {
-      const t = state.tasks.find(x => x.id === id);
-      if (!t) return;
-      if (confirm(`Удалить задачу «${t.text}»?`)) {
-        state.tasks = state.tasks.filter(x => x.id !== id);
-        saveState();
-      }
-    }
-
-    // Добавление и удаление сотрудника
-    document.getElementById('addStaffBtn').addEventListener('click', () => {
-      const nameEl = document.getElementById('staffName');
-      const roleEl = document.getElementById('staffRole');
-      const phoneEl = document.getElementById('staffPhone');
-      const name = nameEl.value.trim();
-      if (!name) return;
-
-      state.staff.push({
-        id: Date.now().toString(),
-        name,
-        role: roleEl.value.trim(),
-        phone: phoneEl.value.trim()
-      });
-
-      nameEl.value = '';
-      roleEl.value = '';
-      phoneEl.value = '';
-      saveState();
-    });
-
-    function deleteStaff(id) {
-      const person = state.staff.find(s => s.id === id);
-      if (!person) return;
-      if (confirm(`Удалить сотрудника «${person.name}» из списка? Привязка в его задачах очистится.`)) {
-        state.staff = state.staff.filter(s => s.id !== id);
-        state.tasks.forEach(t => {
-          if (t.staffId === id) t.staffId = '';
-        });
-        saveState();
-      }
-    }
-
-    // Заметки
-    document.getElementById('addNoteBtn').addEventListener('click', () => {
-      const el = document.getElementById('noteText');
-      const text = el.value.trim();
-      if (!text) return;
-      state.notes.unshift({
-        id: Date.now().toString(),
-        text,
-        createdAt: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-      });
-      el.value = '';
-      saveState();
-    });
-
-    function deleteNote(id) {
-      if (confirm('Удалить эту заметку?')) {
-        state.notes = state.notes.filter(n => n.id !== id);
-        saveState();
-      }
-    }
-
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, '&quot;').replace(/</g, '&lt;');
     }
 
-    function renderStaffSelect() {
-      const select = document.getElementById('taskStaff');
-      const current = select.value;
-      select.innerHTML = '<option value="">Без привязки</option>' +
-        state.staff.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
-      select.value = current;
-    }
-
-    function renderTasks() {
-      const list = document.getElementById('taskList');
-      const today = todayISO();
-
-      let filtered = state.tasks.filter(t => {
-        if (currentFilter === 'active') return !t.done;
-        if (currentFilter === 'today') return !t.done && t.date === today;
-        if (currentFilter === 'done') return t.done;
-        return true;
-      });
-
-      // Сортировка: невыполненные сверху, будущие даты выше сегодняшней/прошедших
-      filtered.sort((a, b) => {
-        if (a.done !== b.done) return a.done ? 1 : -1;
-        if (a.date && b.date && a.date !== b.date) return b.date.localeCompare(a.date);
-        return b.createdAt - a.createdAt;
-      });
-
-      if (!filtered.length) {
-        list.innerHTML = '<div class="empty-state">В этом разделе пока пусто</div>';
-        return;
-      }
-
-      list.innerHTML = filtered.map(t => {
-        const staffObj = state.staff.find(s => s.id === t.staffId);
-        let dateBadge = '';
-        if (t.date) {
-          let cls = 'tag';
-          let label = formatDateRu(t.date);
-          if (!t.done && t.date === today) {
-            cls += ' date-today';
-            label = 'Сегодня (' + label + ')';
-          } else if (!t.done && t.date < today) {
-            cls += ' date-overdue';
-            label = 'Просрочено: ' + label;
-          }
-          dateBadge = `<span class="${cls}">📅 ${label}</span>`;
-        }
-        const staffBadge = staffObj ? `<span class="tag">👤 ${escapeHtml(staffObj.name)}</span>` : '';
-
-        return `
-          <div class="task-item ${t.done ? 'done' : ''}">
-            <input type="checkbox" class="task-check" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" />
-            <div class="task-body">
-              <div class="task-text">${escapeHtml(t.text)}</div>
-              <div class="task-meta">${dateBadge}${staffBadge}</div>
-            </div>
-            <button class="trash-btn" onclick="deleteTask('${t.id}')" title="Удалить задачу">🗑️</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderStaff() {
-      const list = document.getElementById('staffList');
-      if (!state.staff.length) {
-        list.innerHTML = '<div class="empty-state">Список сотрудников пуст. Добавьте первого человека выше.</div>';
-        return;
-      }
-
-      list.innerHTML = state.staff.map(s => {
-        const activeCount = state.tasks.filter(t => t.staffId === s.id && !t.done).length;
-        return `
-          <div class="staff-item">
-            <div class="staff-info">
-              <div class="staff-name">${escapeHtml(s.name)}</div>
-              <div class="staff-role">
-                ${s.role ? escapeHtml(s.role) : 'Без должности'}
-                ${s.phone ? ' • <a href="tel:' + escapeHtml(s.phone) + '" style="color:var(--primary);text-decoration:none;">' + escapeHtml(s.phone) + '</a>' : ''}
-                • Активных задач: <b>${activeCount}</b>
-              </div>
-            </div>
-            <button class="trash-btn" onclick="deleteStaff('${s.id}')" title="Удалить сотрудника">🗑️</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderNotes() {
-      const list = document.getElementById('noteList');
-      if (!state.notes.length) {
-        list.innerHTML = '<div class="empty-state">Заметок пока нет</div>';
-        return;
-      }
-      list.innerHTML = state.notes.map(n => `
-        <div class="note-item">
-          <div class="note-content">${escapeHtml(n.text)}<div class="note-date">${escapeHtml(n.createdAt)}</div></div>
-          <button class="trash-btn" onclick="deleteNote('${n.id}')" title="Удалить заметку">🗑️</button>
-        </div>
-      `).join('');
-    }
-
-    function renderStats() {
-      const total = state.tasks.length;
-      const done = state.tasks.filter(t => t.done).length;
-      const active = total - done;
-      document.getElementById('statsBlock').innerHTML = `
-        <div>Всего задач: <b>${total}</b></div>
-        <div>В работе: <b>${active}</b></div>
-        <div>Выполнено: <b>${done}</b></div>
-        <div>Сотрудников в базе: <b>${state.staff.length}</b></div>
-        <div>Заметок: <b>${state.notes.length}</b></div>
-      `;
-    }
-
-    function renderAll() {
-      renderStaffSelect();
-      renderTasks();
-      renderStaff();
-      renderNotes();
-      renderStats();
-    }
-
-    // Экспорт / Импорт
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `boss_helper_backup_${todayISO()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById('importInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (parsed && Array.isArray(parsed.tasks)) {
-            state = {
-              tasks: parsed.tasks || [],
-              staff: parsed.staff || [],
-              notes: parsed.notes || []
-            };
-            saveState();
-            alert('Данные успешно восстановлены!');
-          }
-        } catch (err) {
-          alert('Ошибка чтения файла резервной копии.');
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    }
-
-    loadState();
-    renderAll();
+    initDB();
   </script>
 </body>
 </html>

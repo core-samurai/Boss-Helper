@@ -1,10 +1,10 @@
 {
-  "name": "Boss Helper v3",
-  "short_name": "BossHelper",
+  "name": "Пульт руководителя",
+  "short_name": "Органайзер",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#121316",
-  "theme_color": "#ff6b00",
+  "background_color": "#f1f5f9",
+  "theme_color": "#1e293b",
   "icons": [
     {
       "src": "icon.svg",
