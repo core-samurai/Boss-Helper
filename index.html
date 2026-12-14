@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1e293b">
+  <title>Пульт руководителя</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --call: #16a34a;
+      --viber: #7c3aed;
+      --danger: #dc2626;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
+
+    /* Шапка */
+    .app-header {
+      position: sticky; top: 0; z-index: 10;
+      background: #1e293b; color: #fff;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .app-header h1 { font-size: 18px; font-weight: 600; }
+    .header-actions { display: flex; gap: 8px; }
+    .btn-sm {
+      background: rgba(255,255,255,0.15); color: #fff; border: none;
+      padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    }
+    .btn-sm.accent { background: var(--primary); font-weight: 500; }
+
+    /* Контент */
+    .app-content { max-width: 600px; margin: 0 auto; padding: 14px; }
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.15s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Поиск и инпуты */
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 15px; background: var(--surface); color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+
+    /* Карточки и блоки */
+    .card-block {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 14px; margin-top: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card-block h2 { font-size: 15px; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: #dbeafe; color: var(--primary); padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .badge.warn { background: #fee2e2; color: var(--danger); }
+
+    /* Фильтры отделов */
+    .filter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .pill {
+      white-space: nowrap; padding: 7px 13px; border-radius: 20px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-size: 13px; cursor: pointer;
+    }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 500; }
+
+    /* Карточка сотрудника в списке */
+    .staff-card {
+      background: var(--surface); border-radius: var(--radius); padding: 12px 14px;
+      margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04); gap: 10px;
+    }
+    .staff-info { flex: 1; cursor: pointer; }
+    .staff-name { font-weight: 600; font-size: 15px; margin-bottom: 3px; }
+    .staff-meta { font-size: 13px; color: var(--muted); }
+    .task-dot { color: var(--primary); font-weight: 500; }
+    .staff-quick-call { display: flex; gap: 8px; }
+    .btn-icon {
+      width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center;
+      justify-content: center; text-decoration: none; font-size: 17px; color: #fff;
+    }
+    .btn-icon.call { background: var(--call); }
+    .btn-icon.viber { background: var(--viber); }
+
+    /* Список задач */
+    .task-list { list-style: none; }
+    .task-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .task-item:last-child { border-bottom: none; }
+    .task-item input[type="checkbox"] { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .task-body { flex: 1; }
+    .task-text { font-size: 15px; line-height: 1.35; }
+    .task-item.done .task-text { text-decoration: line-through; color: var(--muted); }
+    .task-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+    .tag {
+      font-size: 12px; padding: 3px 8px; border-radius: 6px; background: #f1f5f9;
+      color: var(--muted); border: none;
+    }
+    .tag.overdue { background: #fee2e2; color: var(--danger); font-weight: 500; }
+    .tag.person { background: #eff6ff; color: var(--primary); font-weight: 500; cursor: pointer; }
+    .btn-ics { background: none; border: none; font-size: 17px; cursor: pointer; padding: 4px; opacity: 0.75; }
+
+    /* Форма добавления задачи */
+    .task-form { display: grid; gap: 8px; background: var(--surface); padding: 12px; border-radius: var(--radius); margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-label { font-size: 11px; font-weight: 600; color: var(--muted); padding-left: 2px; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none; padding: 11px;
+      border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Календарь-лента */
+    .agenda-day { background: var(--surface); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .agenda-date { font-weight: 600; font-size: 14px; color: var(--primary); margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .agenda-date.overdue { color: var(--danger); }
+    .agenda-items { list-style: none; font-size: 14px; display: grid; gap: 6px; }
+
+    /* Плавающая кнопка */
+    .fab-add {
+      position: fixed; bottom: 78px; right: 16px; background: var(--primary); color: #fff;
+      border: none; padding: 12px 18px; border-radius: 24px; font-size: 14px; font-weight: 600;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.35); cursor: pointer; z-index: 15;
+    }
+
+    /* Нижняя навигация */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 20;
+    }
+    .nav-btn {
+      background: none; border: none; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px; color: var(--muted); cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); font-weight: 600; }
+    .nav-icon { font-size: 20px; }
+    .nav-label { font-size: 11px; }
+
+    /* Модальная шторка (dialog) */
+    dialog.bottom-sheet {
+      margin: auto auto 0 auto; width: 100%; max-width: 600px;
+      border: none; border-radius: 20px 20px 0 0; padding: 18px;
+      background: var(--surface); color: var(--text);
+      box-shadow: 0 -4px 25px rgba(0,0,0,0.2);
+      max-height: 88vh; overflow-y: auto;
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); }
+    .sheet-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .sheet-header h3 { font-size: 18px; }
+    .sheet-header p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .btn-close { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+    .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .action-btn {
+      text-align: center; padding: 11px; border-radius: 10px; color: #fff;
+      text-decoration: none; font-weight: 600; font-size: 14px;
+    }
+    .action-btn.call { background: var(--call); }
+    .action-btn.viber { background: var(--viber); }
+    .sheet-section { margin-top: 14px; }
+    .sheet-section label, .sheet-section h4 { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .inline-form { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; margin-bottom: 8px; }
+    .inline-form input[type="date"] { width: 130px; padding: 8px; font-size: 13px; }
+    .inline-form button { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-size: 18px; cursor: pointer; }
+    .empty-msg { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 0; }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <h1 id="screen-title">Сегодня</h1>
+    <div class="header-actions">
+      <button type="button" class="btn-sm" id="btn-export" title="Скачать резервную копию">💾 Бэкап</button>
+      <button type="button" class="btn-sm accent" id="btn-jump-task">+ Задача</button>
+    </div>
+  </header>
+
+  <main class="app-content">
+
+    <!-- 1. ЭКРАН СЕГОДНЯ -->
+    <section id="view-today" class="view active" data-title="Сегодня">
+      <input type="search" id="global-search" placeholder="🔍 Быстрый поиск сотрудника (ФИО, группа)...">
+      <div id="search-results" style="margin-top: 8px;"></div>
+
+      <div class="card-block">
+        <h2>Дела на сегодня <span class="badge" id="today-count">0</span></h2>
+        <ul class="task-list" id="today-tasks-list"></ul>
+      </div>
+
+      <div class="card-block">
+        <h2>Прочие активные задачи</h2>
+        <ul class="task-list" id="other-tasks-list"></ul>
+      </div>
+    </section>
+
+    <!-- 2. ЭКРАН КОЛЛЕКТИВ -->
+    <section id="view-staff" class="view" data-title="Коллектив">
+      <nav class="filter-pills" id="department-filters">
+        <button type="button" class="pill active" data-dept="all">Все</button>
+        <button type="button" class="pill" data-dept="Воспитатели">Воспитатели</button>
+        <button type="button" class="pill" data-dept="Помощники">Помощники</button>
+        <button type="button" class="pill" data-dept="Техперсонал">Техперсонал</button>
+      </nav>
+      <div id="staff-list"></div>
+      <button type="button" class="fab-add" id="btn-open-add-staff">+ Сотрудник</button>
+    </section>
+
+    <!-- 3. ЭКРАН ТАСКЕР -->
+    <section id="view-tasks" class="view" data-title="Задачи">
+      <form class="task-form" id="quick-task-form">
+        <input type="text" id="new-task-text" placeholder="Что нужно сделать..." required>
+        <div class="form-row">
+          <div class="field-group">
+            <label class="field-label" for="new-task-date">Срок / Дата</label>
+            <input type="date" id="new-task-date">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="new-task-person">Сотрудник</label>
+            <select id="new-task-person">
+              <option value="">Без привязки</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">Добавить задачу</button>
+      </form>
+
+      <div class="card-block">
+        <h2>В работе (сначала срочные)</h2>
+        <ul class="task-list" id="open-tasks-list"></ul>
+      </div>
+
+      <div class="card-block">
+        <h2>Выполнено</h2>
+        <ul class="task-list" id="done-tasks-list"></ul>
+      </div>
+    </section>
+
+    <!-- 4. ЭКРАН КАЛЕНДАРЬ -->
+    <section id="view-calendar" class="view" data-title="Календарь">
+      <div id="calendar-agenda"></div>
+    </section>
+
+  </main>
+
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-target="view-today">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Сегодня</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="view-staff">
+      <span class="nav-icon">👥</span>
+      <span class="nav-label">Коллектив</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="view-tasks">
+      <span class="nav-icon">☑️</span>
+      <span class="nav-label">Задачи</span>
+    </button>
+    <button type="button" class="nav-btn" data-target="view-calendar">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">Календарь</span>
+    </button>
+  </nav>
+
+  <!-- ШТОРКА КАРТОЧКИ СОТРУДНИКА -->
+  <dialog id="staff-modal" class="bottom-sheet">
+    <div class="sheet-header">
+      <div>
+        <h3 id="modal-staff-name"></h3>
+        <p id="modal-staff-role"></p>
+      </div>
+      <button type="button" class="btn-close" id="close-staff-modal">✕</button>
+    </div>
+
+    <div class="sheet-actions">
+      <a href="#" id="modal-btn-call" class="action-btn call">📞 Позвонить</a>
+      <a href="#" id="modal-btn-viber" class="action-btn viber">💬 Viber</a>
+    </div>
+
+    <div class="sheet-section">
+      <label for="modal-staff-notes">Заметки по сотруднику (сохраняются автоматически)</label>
+      <textarea id="modal-staff-notes" rows="3" placeholder="Отгулы, особенности, важные пометки..."></textarea>
+    </div>
+
+    <div class="sheet-section">
+      <h4>Задачи по этому сотруднику</h4>
+      <form id="modal-add-task-form" class="inline-form">
+        <input type="text" id="modal-task-input" placeholder="Новая задача..." required>
+        <input type="date" id="modal-task-date">
+        <button type="submit">+</button>
+      </form>
+      <ul class="task-list" id="modal-staff-tasks"></ul>
+    </div>
+  </dialog>
+
+  <!-- ШТОРКА ДОБАВЛЕНИЯ СОТРУДНИКА -->
+  <dialog id="add-staff-modal" class="bottom-sheet">
+    <div class="sheet-header">
+      <h3>Новый сотрудник</h3>
+      <button type="button" class="btn-close" id="close-add-staff">✕</button>
+    </div>
+    <form id="add-staff-form" style="display: grid; gap: 10px;">
+      <input type="text" id="inp-staff-name" placeholder="ФИО полностью" required>
+      <select id="inp-staff-dept">
+        <option value="Воспитатели">Воспитатели</option>
+        <option value="Помощники">Помощники</option>
+        <option value="Техперсонал">Техперсонал</option>
+      </select>
+      <input type="text" id="inp-staff-role" placeholder="Группа или должность (напр. Группа №3)" required>
+      <input type="tel" id="inp-staff-phone" placeholder="Телефон (+375...)" required>
+      <button type="submit" class="btn-primary">Сохранить сотрудника</button>
+    </form>
+  </dialog>
+
+  <script>
+    // Регистрация Service Worker для PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // === 1. БАЗА ДАННЫХ (localStorage) ===
+    const DB_KEY = 'kindergarten_head_v1';
+    const todayStr = new Date().toISOString().split('T')[0];
+
+    const defaultData = {
+      staff: [
+        { id: 'emp_1', name: 'Иванова Мария Петровна', dept: 'Воспитатели', role: 'Группа №4', phone: '+375291112233', notes: 'Просила отгул в пятницу после обеда.' },
+        { id: 'emp_2', name: 'Ковалёва Елена Сергеевна', dept: 'Помощники', role: 'Группа №2', phone: '+375292223344', notes: '' },
+        { id: 'emp_3', name: 'Петрович Сергей Николаевич', dept: 'Техперсонал', role: 'Дворник / хозчасть', phone: '+375293334455', notes: 'Заказать соль/песок к гололёду.' }
+      ],
+      tasks: [
+        { id: 't_1', text: 'Подписать график отпусков', date: todayStr, personId: 'emp_1', done: false },
+        { id: 't_2', text: 'Проверить готовность актового зала к утреннику', date: todayStr, personId: '', done: false },
+        { id: 't_3', text: 'Согласовать закупку инвентаря', date: '', personId: 'emp_3', done: false }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(DB_KEY)) || defaultData;
+    function saveState() {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    // Умная сортировка задач: сначала просроченные, затем сегодняшние, затем будущие по дате, в конце — без даты
+    function sortTasksByDate(tasks) {
+      return [...tasks].sort((a, b) => {
+        if (a.date && b.date) return a.date.localeCompare(b.date);
+        if (a.date && !b.date) return -1;
+        if (!a.date && b.date) return 1;
+        return 0;
+      });
+    }
+
+    // === 2. НАВИГАЦИЯ ===
+    let currentDept = 'all';
+    let activeStaffId = null;
+
+    function switchView(targetId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const target = document.getElementById(targetId);
+      target.classList.add('active');
+      document.querySelector(`.nav-btn[data-target="${targetId}"]`).classList.add('active');
+      document.getElementById('screen-title').textContent = target.dataset.title;
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.target));
+    });
+
+    document.getElementById('btn-jump-task').addEventListener('click', () => {
+      switchView('view-tasks');
+      document.getElementById('new-task-text').focus();
+    });
+
+    // === 3. КОМПОНЕНТ ЗАДАЧИ ===
+    function createTaskElement(task) {
+      const person = state.staff.find(s => s.id === task.personId);
+      const isOverdue = task.date && task.date < todayStr && !task.done;
+      const li = document.createElement('li');
+      li.className = `task-item ${task.done ? 'done' : ''}`;
+      const shortName = person ? `${person.name.split(' ')[0]} ${person.name.split(' ')[1]?.[0] || ''}.` : '';
+      li.innerHTML = `
+        <input type="checkbox" ${task.done ? 'checked' : ''}>
+        <div class="task-body">
+          <div class="task-text">${escapeHtml(task.text)}</div>
+          <div class="task-tags">
+            ${task.date ? `<span class="tag ${isOverdue ? 'overdue' : ''}">📅 ${formatDate(task.date)}${isOverdue ? ' (просрочено)' : ''}</span>` : ''}
+            ${person ? `<button type="button" class="tag person">👤 ${escapeHtml(shortName)}</button>` : ''}
+          </div>
+        </div>
+        ${task.date && !task.done ? `<button type="button" class="btn-ics" title="Напомнить в календаре телефона">🔔</button>` : ''}
+      `;
+
+      li.querySelector('input').addEventListener('change', () => {
+        task.done = !task.done;
+        saveState();
+        if (activeStaffId) openStaffModal(activeStaffId);
+      });
+
+      const personBtn = li.querySelector('.tag.person');
+      if (personBtn) {
+        personBtn.addEventListener('click', () => openStaffModal(person.id));
+      }
+
+      const icsBtn = li.querySelector('.btn-ics');
+      if (icsBtn) {
+        icsBtn.addEventListener('click', () => downloadICS(task, person));
+      }
+
+      return li;
+    }
+
+    function renderTaskList(containerId, tasksArray, emptyText) {
+      const ul = document.getElementById(containerId);
+      ul.innerHTML = '';
+      if (!tasksArray.length) {
+        ul.innerHTML = `<li class="empty-msg">${emptyText}</li>`;
+        return;
+      }
+      tasksArray.forEach(t => ul.appendChild(createTaskElement(t)));
+    }
+
+    // === 4. КАРТОЧКИ СОТРУДНИКОВ И ШТОРКА ===
+    function createStaffCard(person) {
+      const openTasksCount = state.tasks.filter(t => t.personId === person.id && !t.done).length;
+      const cleanPhone = person.phone.replace(/[^+\d]/g, '');
+      const card = document.createElement('article');
+      card.className = 'staff-card';
+      card.innerHTML = `
+        <div class="staff-info">
+          <div class="staff-name">${escapeHtml(person.name)}</div>
+          <div class="staff-meta">${escapeHtml(person.dept)} • ${escapeHtml(person.role)} ${openTasksCount ? `<span class="task-dot">• ${openTasksCount} зад.</span>` : ''}</div>
+        </div>
+        <div class="staff-quick-call">
+          <a href="tel:${cleanPhone}" class="btn-icon call" aria-label="Позвонить">📞</a>
+          <a href="viber://chat?number=${encodeURIComponent(cleanPhone)}" class="btn-icon viber" aria-label="Viber">💬</a>
+        </div>
+      `;
+      card.querySelector('.staff-info').addEventListener('click', () => openStaffModal(person.id));
+      return card;
+    }
+
+    function openStaffModal(staffId) {
+      activeStaffId = staffId;
+      const person = state.staff.find(s => s.id === staffId);
+      if (!person) return;
+
+      const cleanPhone = person.phone.replace(/[^+\d]/g, '');
+      document.getElementById('modal-staff-name').textContent = person.name;
+      document.getElementById('modal-staff-role').textContent = `${person.dept} • ${person.role} (${person.phone})`;
+      document.getElementById('modal-btn-call').href = `tel:${cleanPhone}`;
+      document.getElementById('modal-btn-viber').href = `viber://chat?number=${encodeURIComponent(cleanPhone)}`;
+      document.getElementById('modal-staff-notes').value = person.notes || '';
+
+      const personTasks = sortTasksByDate(state.tasks.filter(t => t.personId === staffId && !t.done));
+      renderTaskList('modal-staff-tasks', personTasks, 'Активных задач по сотруднику нет');
+
+      const modal = document.getElementById('staff-modal');
+      if (!modal.open) modal.showModal();
+    }
+
+    document.getElementById('close-staff-modal').addEventListener('click', () => {
+      document.getElementById('staff-modal').close();
+      activeStaffId = null;
+    });
+
+    document.getElementById('modal-staff-notes').addEventListener('input', (e) => {
+      const person = state.staff.find(s => s.id === activeStaffId);
+      if (person) {
+        person.notes = e.target.value;
+        localStorage.setItem(DB_KEY, JSON.stringify(state));
+      }
+    });
+
+    document.getElementById('modal-add-task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('modal-task-input');
+      const dateInput = document.getElementById('modal-task-date');
+      state.tasks.unshift({
+        id: 't_' + Date.now(),
+        text: input.value.trim(),
+        date: dateInput.value,
+        personId: activeStaffId,
+        done: false
+      });
+      input.value = '';
+      dateInput.value = '';
+      saveState();
+      openStaffModal(activeStaffId);
+    });
+
+    // === 5. ОБЩИЙ РЕНДЕР ===
+    function renderAll() {
+      // Сегодня (включая просроченные как требующие внимания) + остальные отсортированные
+      const todayTasks = sortTasksByDate(state.tasks.filter(t => !t.done && t.date && t.date <= todayStr));
+      const otherOpen = sortTasksByDate(state.tasks.filter(t => !t.done && (!t.date || t.date > todayStr)));
+      document.getElementById('today-count').textContent = todayTasks.length;
+      renderTaskList('today-tasks-list', todayTasks, 'На сегодня задач нет');
+      renderTaskList('other-tasks-list', otherOpen, 'Других открытых задач нет');
+
+      // Коллектив
+      const staffContainer = document.getElementById('staff-list');
+      staffContainer.innerHTML = '';
+      const filteredStaff = currentDept === 'all' ? state.staff : state.staff.filter(s => s.dept === currentDept);
+      filteredStaff.forEach(p => staffContainer.appendChild(createStaffCard(p)));
+
+      // Селект сотрудников в форме задач
+      const select = document.getElementById('new-task-person');
+      const prevVal = select.value;
+      select.innerHTML = '<option value="">Без привязки</option>';
+      state.staff.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.name} (${p.dept})`;
+        select.appendChild(opt);
+      });
+      select.value = prevVal;
+
+      // Общий таскер (отсортированный по хронологии)
+      renderTaskList('open-tasks-list', sortTasksByDate(state.tasks.filter(t => !t.done)), 'Все задачи выполнены!');
+      renderTaskList('done-tasks-list', state.tasks.filter(t => t.done), 'Пока пусто');
+
+      // Календарь-лента
+      const agenda = document.getElementById('calendar-agenda');
+      agenda.innerHTML = '';
+      const datedTasks = sortTasksByDate(state.tasks.filter(t => t.date && !t.done));
+      if (!datedTasks.length) {
+        agenda.innerHTML = '<div class="empty-msg">Нет запланированных задач с датами</div>';
+      } else {
+        const grouped = {};
+        datedTasks.forEach(t => {
+          if (!grouped[t.date]) grouped[t.date] = [];
+          grouped[t.date].push(t);
+        });
+        Object.keys(grouped).forEach(date => {
+          const isOverdue = date < todayStr;
+          const dayDiv = document.createElement('div');
+          dayDiv.className = 'agenda-day';
+          dayDiv.innerHTML = `<div class="agenda-date ${isOverdue ? 'overdue' : ''}">${formatDate(date, true)}${isOverdue ? ' — просрочено' : ''}</div><ul class="agenda-items"></ul>`;
+          const ul = dayDiv.querySelector('ul');
+          grouped[date].forEach(t => {
+            const p = state.staff.find(s => s.id === t.personId);
+            const li = document.createElement('li');
+            li.textContent = `☑️ ${t.text}${p ? ` (${p.name.split(' ')[0]})` : ''}`;
+            ul.appendChild(li);
+          });
+          agenda.appendChild(dayDiv);
+        });
+      }
+    }
+
+    // === 6. ФОРМЫ, ПОИСК, БЭКАП ===
+    document.getElementById('quick-task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = document.getElementById('new-task-text');
+      const date = document.getElementById('new-task-date');
+      const person = document.getElementById('new-task-person');
+      state.tasks.unshift({
+        id: 't_' + Date.now(),
+        text: text.value.trim(),
+        date: date.value,
+        personId: person.value,
+        done: false
+      });
+      text.value = '';
+      date.value = '';
+      person.value = '';
+      saveState();
+    });
+
+    document.querySelectorAll('#department-filters .pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('#department-filters .pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        currentDept = pill.dataset.dept;
+        renderAll();
+      });
+    });
+
+    document.getElementById('global-search').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const box = document.getElementById('search-results');
+      box.innerHTML = '';
+      if (!q) return;
+      const matches = state.staff.filter(s => s.name.toLowerCase().includes(q) || s.role.toLowerCase().includes(q));
+      matches.forEach(p => box.appendChild(createStaffCard(p)));
+    });
+
+    document.getElementById('btn-open-add-staff').addEventListener('click', () => document.getElementById('add-staff-modal').showModal());
+    document.getElementById('close-add-staff').addEventListener('click', () => document.getElementById('add-staff-modal').close());
+    document.getElementById('add-staff-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.staff.push({
+        id: 'emp_' + Date.now(),
+        name: document.getElementById('inp-staff-name').value.trim(),
+        dept: document.getElementById('inp-staff-dept').value,
+        role: document.getElementById('inp-staff-role').value.trim(),
+        phone: document.getElementById('inp-staff-phone').value.trim(),
+        notes: ''
+      });
+      e.target.reset();
+      document.getElementById('add-staff-modal').close();
+      saveState();
+    });
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup_sad_${todayStr}.json`;
+      a.click();
+    });
+
+    function downloadICS(task, person) {
+      const d = task.date.replace(/-/g, '');
+      const title = person ? `${task.text} (${person.name})` : task.text;
+      const ics = [
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT',
+        `DTSTART:${d}T090000`, `DTEND:${d}T093000`,
+        `SUMMARY:${title}`, 'BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', 'END:VALARM',
+        'END:VEVENT', 'END:VCALENDAR'
+      ].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+      a.download = 'reminder.ics';
+      a.click();
+    }
+
+    function formatDate(iso) {
+      if (iso === todayStr) return 'Сегодня';
+      const [y, m, d] = iso.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
