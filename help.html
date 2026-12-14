@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Справка — Пульт руководителя</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --dark: #1e293b;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent-green: #16a34a;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 48px; }
+
+    .top-bar {
+      background: #0f172a; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .back-link {
+      color: #93c5fd; text-decoration: none; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #ffffff; padding: 26px 20px 42px; text-align: center;
+      border-bottom: 4px solid var(--primary);
+    }
+    .hero-badge {
+      display: inline-block; background: rgba(37, 99, 235, 0.25);
+      border: 1px solid rgba(96, 165, 250, 0.4); color: #93c5fd;
+      font-size: 12px; font-weight: 600; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+    }
+    .hero h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+    .hero p { color: #cbd5e1; font-size: 14.5px; max-width: 580px; margin: 0 auto; }
+
+    .container { max-width: 720px; margin: -22px auto 0; padding: 0 16px; }
+
+    .card {
+      background: var(--surface); border-radius: var(--radius); padding: 20px 22px;
+      margin-bottom: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); border: 1px solid var(--border);
+    }
+
+    .toc-title { font-size: 13px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 12px; font-weight: 700; }
+    .toc-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; }
+    .toc-list a {
+      display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text);
+      background: #f8fafc; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 500;
+      border: 1px solid var(--border);
+    }
+    .toc-num {
+      background: var(--primary); color: #fff; width: 22px; height: 22px; border-radius: 6px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+
+    h2 { font-size: 18px; font-weight: 700; color: var(--dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    p { font-size: 14.5px; color: #334155; margin-bottom: 10px; }
+    p:last-child { margin-bottom: 0; }
+
+    .feature-list { list-style: none; display: grid; gap: 10px; margin-top: 8px; }
+    .feature-list li {
+      background: #f8fafc; border-left: 4px solid var(--primary);
+      padding: 11px 14px; border-radius: 0 10px 10px 0; font-size: 14px; color: #334155;
+    }
+    .feature-list li.security { border-left-color: var(--accent-green); background: #f0fdf4; }
+    .feature-list strong { color: var(--text); display: block; margin-bottom: 2px; font-size: 14.5px; }
+
+    .tabs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-top: 10px; }
+    .tab-box { border: 1px solid var(--border); border-radius: 12px; padding: 13px; background: #ffffff; }
+    .tab-box-header { font-weight: 700; font-size: 14.5px; margin-bottom: 5px; color: var(--dark); }
+    .tab-box p { font-size: 13.5px; margin-bottom: 0; }
+
+    .btn-return {
+      display: block; text-align: center; background: var(--primary); color: #fff;
+      text-decoration: none; font-weight: 600; padding: 13px; border-radius: 12px; margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="index.html" class="back-link">← Вернуться в органайзер</a>
+  </div>
+
+  <header class="hero">
+    <div class="hero-badge">Руководство пользователя</div>
+    <h1>Пульт руководителя</h1>
+    <p>Персональный мобильный органайзер для управления коллективом, быстрыми звонками, заметками и задачами в одном окне</p>
+  </header>
+
+  <main class="container">
+
+    <nav class="card" aria-label="Содержание">
+      <div class="toc-title">Содержание</div>
+      <ul class="toc-list">
+        <li><a href="#sec-1"><span class="toc-num">1</span> Назначение приложения</a></li>
+        <li><a href="#sec-2"><span class="toc-num">2</span> Приватность и плюсы PWA</a></li>
+        <li><a href="#sec-3"><span class="toc-num">3</span> Сквозная синхронизация вкладок</a></li>
+        <li><a href="#sec-4"><span class="toc-num">4</span> Обзор основных разделов</a></li>
+        <li><a href="#sec-5"><span class="toc-num">5</span> Как удобно работать со штатом 50+</a></li>
+        <li><a href="#sec-6"><span class="toc-num">6</span> Напоминания и резервная копия</a></li>
+      </ul>
+    </nav>
+
+    <section id="sec-1" class="card">
+      <h2>🎯 1. Назначение приложения</h2>
+      <p><strong>«Пульт руководителя»</strong> — это лёгкий персональный органайзер для смартфона, созданный для быстрого управления коллективом без громоздких таблиц и путаницы в мессенджерах.</p>
+      <p>Приложение объединяет в одном интерфейсе структурированный справочник работников по отделам, личные заметки по каждому сотруднику, единый список поручений и хронологическую ленту событий.</p>
+    </section>
+
+    <section id="sec-2" class="card">
+      <h2>🔒 2. Приватность данных и ключевые плюсы</h2>
+      <ul class="feature-list">
+        <li class="security">
+          <strong>100% локальное хранение на телефоне пользователя</strong>
+          Все контакты, личные заметки и рабочие задачи сохраняются исключительно во внутренней памяти вашего смартфона (в защищённой базе браузера IndexedDB). Данные никуда не отправляются, не загружаются на внешние серверы и недоступны ни разработчику, ни третьим лицам.
+        </li>
+        <li>
+          <strong>Работа без интернета (PWA-технология)</strong>
+          Приложение устанавливается на главный экран телефона через меню браузера («Добавить на главный экран» / «Установить приложение»), открывается на весь экран без адресной строки и полноценно работает даже в офлайн-режиме.
+        </li>
+        <li>
+          <strong>Связь с сотрудником в одно касание</strong>
+          Рядом с каждым именем расположены две кнопки быстрого действия: мгновенный вызов по мобильной связи или прямой переход в личный чат <strong>Viber</strong> без поиска контакта в мессенджере.
+        </li>
+      </ul>
+    </section>
+
+    <section id="sec-3" class="card">
+      <h2>🔗 3. Главная особенность: сквозная синхронизация</h2>
+      <p>В основе приложения лежит <strong>единая связанная база данных</strong>. Все четыре вкладки работают синхронно, поэтому любую информацию достаточно внести один раз — она сама отобразится везде, где нужна:</p>
+      <ul class="feature-list">
+        <li>
+          <strong>Из карточки человека — в общий график</strong>
+          Если открыть карточку сотрудника, записать по нему задачу и указать срок — поручение автоматически появится в общем списке дел, встанет на нужную дату в календаре и высветится на главном экране в день выполнения.
+        </li>
+        <li>
+          <strong>Из задачи — мгновенно к человеку</strong>
+          Нажатие на синюю плашку с фамилией сотрудника прямо внутри любой задачи сразу открывает его личную карточку, где видны его телефон, заметки и все остальные задачи по нему.
+        </li>
+        <li>
+          <strong>Единый статус выполнения</strong>
+          Если вычеркнуть задачу на главном экране, она автоматически отметится выполненной и в карточке работника, и в общем таскере, и в календаре.
+        </li>
+      </ul>
+    </section>
+
+    <section id="sec-4" class="card">
+      <h2>📱 4. Обзор основных разделов</h2>
+      <div class="tabs-grid">
+        <div class="tab-box">
+          <div class="tab-box-header">🏠 Вкладка «Сегодня»</div>
+          <p>Стартовый пульт дня: строка мгновенного поиска сотрудника, счётчик горящих дел на текущую дату (включая просроченные) и список прочих активных задач.</p>
+        </div>
+        <div class="tab-box">
+          <div class="tab-box-header">👥 Вкладка «Коллектив»</div>
+          <p>Справочник с фильтрами по отделам (Воспитатели, Помощники, Техперсонал). По клику на имя снизу выезжает карточка с автосохраняемыми заметками и мини-таскером по человеку.</p>
+        </div>
+        <div class="tab-box">
+          <div class="tab-box-header">☑️ Вкладка «Задачи»</div>
+          <p>Единый таскер с хронологической сортировкой и быстрым поиском сотрудника по первым буквам фамилии при постановке задачи.</p>
+        </div>
+        <div class="tab-box">
+          <div class="tab-box-header">📅 Вкладка «Календарь»</div>
+          <p>Компактная вертикальная лента вместо мелкой сетки на весь экран. Показывает только те даты, на которые запланированы конкретные задачи и мероприятия.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-5" class="card">
+      <h2>⚡ 5. Как легко работать со штатом в 50+ человек</h2>
+      <p>Когда в подчинении полсотни сотрудников, листать длинные списки вручную не нужно — приложение решает эту задачу тремя способами:</p>
+      <ul class="feature-list">
+        <li>
+          <strong>Мгновенный поиск на стартовом экране</strong>
+          Достаточно ввести 2–3 первые буквы фамилии или номер группы в строку поиска на вкладке «Сегодня», чтобы сразу получить карточку нужного человека.
+        </li>
+        <li>
+          <strong>Живой подбор сотрудника в задачах</strong>
+          При создании задачи на вкладке «Задачи» достаточно начать вводить фамилию в поле «Сотрудник» — подсказка сразу отфильтрует нужного работника из всего штата.
+        </li>
+        <li>
+          <strong>Постановка задачи прямо из карточки сотрудника</strong>
+          Если вы уже открыли карточку работника, задачу можно записать прямо внутри неё — привязка сработает автоматически.
+        </li>
+      </ul>
+    </section>
+
+    <section id="sec-6" class="card">
+      <h2>🔔 6. Напоминания в телефон и резервная копия</h2>
+      <ul class="feature-list">
+        <li>
+          <strong>Как работают звуковые напоминания (кнопка 🔔)</strong>
+          Рядом с каждой задачей, у которой указана дата, есть значок колокольчика. При нажатии телефон предложит скачать небольшой файл календаря (<code>reminder.ics</code>) — согласитесь на скачивание, нажмите <strong>«Открыть»</strong> и подтвердите сохранение. Событие добавится в штатный Календарь смартфона со звуковым сигналом (по умолчанию на 09:00, но при сохранении можно выбрать любое время), и уведомление сработает даже при закрытом приложении.
+        </li>
+        <li>
+          <strong>Кнопка «💾 Бэкап» в верхней панели</strong>
+          В один клик позволяет скачать резервную копию всех контактов, заметок и задач в единый файл (удобно переслать его себе в «Избранное» в Viber), чтобы при смене телефона или очистке памяти браузера ничего не пропало.
+        </li>
+      </ul>
+    </section>
+
+    <a href="index.html" class="btn-return">← Вернуться в «Пульт руководителя»</a>
+
+  </main>
+
+</body>
+</html>

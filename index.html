@@ -34,12 +34,14 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
     .app-header h1 { font-size: 18px; font-weight: 600; }
-    .header-actions { display: flex; gap: 8px; }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
     .btn-sm {
       background: rgba(255,255,255,0.15); color: #fff; border: none;
-      padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;
+      padding: 7px 10px; border-radius: 8px; font-size: 13px; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
     }
-    .btn-sm.accent { background: var(--primary); font-weight: 500; }
+    .btn-sm.accent { background: var(--primary); font-weight: 500; padding: 7px 12px; }
+    .btn-sm.help { font-weight: 700; min-width: 32px; }
 
     /* Контент */
     .app-content { max-width: 600px; margin: 0 auto; padding: 14px; }
@@ -61,7 +63,6 @@
     }
     .card-block h2 { font-size: 15px; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .badge { background: #dbeafe; color: var(--primary); padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; }
-    .badge.warn { background: #fee2e2; color: var(--danger); }
 
     /* Фильтры отделов */
     .filter-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
@@ -109,11 +110,32 @@
     .tag.person { background: #eff6ff; color: var(--primary); font-weight: 500; cursor: pointer; }
     .btn-ics { background: none; border: none; font-size: 17px; cursor: pointer; padding: 4px; opacity: 0.75; }
 
-    /* Форма добавления задачи */
+    /* Форма добавления задачи и живой поиск сотрудника */
     .task-form { display: grid; gap: 8px; background: var(--surface); padding: 12px; border-radius: var(--radius); margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; position: relative; }
     .field-label { font-size: 11px; font-weight: 600; color: var(--muted); padding-left: 2px; }
+    .person-picker-wrap { position: relative; }
+    .person-clear-btn {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: #e2e8f0; border: none; width: 22px; height: 22px; border-radius: 50%;
+      font-size: 12px; color: var(--muted); cursor: pointer; display: none;
+    }
+    .person-clear-btn.visible { display: flex; align-items: center; justify-content: center; }
+    .person-dropdown {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14); max-height: 190px; overflow-y: auto;
+      display: none;
+    }
+    .person-dropdown.open { display: block; }
+    .person-option {
+      padding: 10px 12px; font-size: 14px; cursor: pointer; border-bottom: 1px solid var(--border);
+    }
+    .person-option:last-child { border-bottom: none; }
+    .person-option:hover, .person-option:active { background: #eff6ff; }
+    .person-option small { display: block; font-size: 11.5px; color: var(--muted); }
+
     .btn-primary {
       background: var(--primary); color: #fff; border: none; padding: 11px;
       border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
@@ -179,6 +201,7 @@
   <header class="app-header">
     <h1 id="screen-title">Сегодня</h1>
     <div class="header-actions">
+      <a href="help.html" class="btn-sm help" title="Справка и инструкция">?</a>
       <button type="button" class="btn-sm" id="btn-export" title="Скачать резервную копию">💾 Бэкап</button>
       <button type="button" class="btn-sm accent" id="btn-jump-task">+ Задача</button>
     </div>
@@ -216,7 +239,7 @@
 
     <!-- 3. ЭКРАН ТАСКЕР -->
     <section id="view-tasks" class="view" data-title="Задачи">
-      <form class="task-form" id="quick-task-form">
+      <form class="task-form" id="quick-task-form" autocomplete="off">
         <input type="text" id="new-task-text" placeholder="Что нужно сделать..." required>
         <div class="form-row">
           <div class="field-group">
@@ -224,10 +247,13 @@
             <input type="date" id="new-task-date">
           </div>
           <div class="field-group">
-            <label class="field-label" for="new-task-person">Сотрудник</label>
-            <select id="new-task-person">
-              <option value="">Без привязки</option>
-            </select>
+            <label class="field-label" for="new-task-person-search">Сотрудник (поиск)</label>
+            <div class="person-picker-wrap">
+              <input type="text" id="new-task-person-search" placeholder="Начните вводить ФИО..." style="padding-right: 32px;">
+              <input type="hidden" id="new-task-person-id" value="">
+              <button type="button" class="person-clear-btn" id="btn-clear-person" title="Сбросить выбор">✕</button>
+              <div class="person-dropdown" id="person-dropdown"></div>
+            </div>
           </div>
         </div>
         <button type="submit" class="btn-primary">Добавить задачу</button>
@@ -329,8 +355,10 @@
       });
     }
 
-    // === 1. БАЗА ДАННЫХ (localStorage) ===
-    const DB_KEY = 'kindergarten_head_v1';
+    // === 1. НАДЁЖНОЕ ХРАНИЛИЩЕ (IndexedDB + резерв в localStorage) ===
+    const DB_NAME = 'BossHelperDB';
+    const STORE_NAME = 'app_state';
+    const STORAGE_KEY = 'kindergarten_head_v1';
     const todayStr = new Date().toISOString().split('T')[0];
 
     const defaultData = {
@@ -346,13 +374,50 @@
       ]
     };
 
-    let state = JSON.parse(localStorage.getItem(DB_KEY)) || defaultData;
-    function saveState() {
-      localStorage.setItem(DB_KEY, JSON.stringify(state));
-      renderAll();
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+    let idb = null;
+
+    function initDB() {
+      if (!window.indexedDB) { renderAll(); return; }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = (e) => {
+        idb = e.target.result;
+        const tx = idb.transaction(STORE_NAME, 'readonly');
+        const getReq = tx.objectStore(STORE_NAME).get(STORAGE_KEY);
+        getReq.onsuccess = () => {
+          if (getReq.result) {
+            state = getReq.result;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } else {
+            persistToIDB();
+          }
+          renderAll();
+        };
+      };
+      req.onerror = () => renderAll();
     }
 
-    // Умная сортировка задач: сначала просроченные, затем сегодняшние, затем будущие по дате, в конце — без даты
+    function persistToIDB() {
+      if (!idb) return;
+      try {
+        const tx = idb.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(state, STORAGE_KEY);
+      } catch (err) {}
+    }
+
+    function saveState(rerender = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      persistToIDB();
+      if (rerender) renderAll();
+    }
+
+    // Умная сортировка задач по дате
     function sortTasksByDate(tasks) {
       return [...tasks].sort((a, b) => {
         if (a.date && b.date) return a.date.localeCompare(b.date);
@@ -432,7 +497,62 @@
       tasksArray.forEach(t => ul.appendChild(createTaskElement(t)));
     }
 
-    // === 4. КАРТОЧКИ СОТРУДНИКОВ И ШТОРКА ===
+    // === 4. ЖИВОЙ ПОИСК СОТРУДНИКА В ФОРМЕ ЗАДАЧ (ВМЕСТО SELECT) ===
+    const personSearchInput = document.getElementById('new-task-person-search');
+    const personIdHidden = document.getElementById('new-task-person-id');
+    const personDropdown = document.getElementById('person-dropdown');
+    const clearPersonBtn = document.getElementById('btn-clear-person');
+
+    function renderPersonDropdown(query = '') {
+      const q = query.trim().toLowerCase();
+      const matches = q
+        ? state.staff.filter(s => s.name.toLowerCase().includes(q) || s.role.toLowerCase().includes(q) || s.dept.toLowerCase().includes(q))
+        : state.staff.slice(0, 8);
+
+      personDropdown.innerHTML = '';
+      if (!matches.length) {
+        personDropdown.innerHTML = '<div class="person-option" style="color:var(--muted); cursor:default;">Никого не найдено</div>';
+      } else {
+        matches.forEach(p => {
+          const item = document.createElement('div');
+          item.className = 'person-option';
+          item.innerHTML = `<strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(p.dept)} • ${escapeHtml(p.role)}</small>`;
+          item.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            selectPersonForTask(p);
+          });
+          personDropdown.appendChild(item);
+        });
+      }
+      personDropdown.classList.add('open');
+    }
+
+    function selectPersonForTask(person) {
+      personIdHidden.value = person.id;
+      personSearchInput.value = `${person.name.split(' ')[0]} ${person.name.split(' ')[1]?.[0] || ''}. (${person.role})`;
+      clearPersonBtn.classList.add('visible');
+      personDropdown.classList.remove('open');
+    }
+
+    function clearPersonSelection() {
+      personIdHidden.value = '';
+      personSearchInput.value = '';
+      clearPersonBtn.classList.remove('visible');
+      personDropdown.classList.remove('open');
+    }
+
+    personSearchInput.addEventListener('focus', () => renderPersonDropdown(personIdHidden.value ? '' : personSearchInput.value));
+    personSearchInput.addEventListener('input', (e) => {
+      personIdHidden.value = '';
+      clearPersonBtn.classList.toggle('visible', e.target.value.length > 0);
+      renderPersonDropdown(e.target.value);
+    });
+    personSearchInput.addEventListener('blur', () => {
+      setTimeout(() => personDropdown.classList.remove('open'), 150);
+    });
+    clearPersonBtn.addEventListener('click', clearPersonSelection);
+
+    // === 5. КАРТОЧКИ СОТРУДНИКОВ И ШТОРКА ===
     function createStaffCard(person) {
       const openTasksCount = state.tasks.filter(t => t.personId === person.id && !t.done).length;
       const cleanPhone = person.phone.replace(/[^+\d]/g, '');
@@ -480,7 +600,7 @@
       const person = state.staff.find(s => s.id === activeStaffId);
       if (person) {
         person.notes = e.target.value;
-        localStorage.setItem(DB_KEY, JSON.stringify(state));
+        saveState(false);
       }
     });
 
@@ -501,38 +621,22 @@
       openStaffModal(activeStaffId);
     });
 
-    // === 5. ОБЩИЙ РЕНДЕР ===
+    // === 6. ОБЩИЙ РЕНДЕР ===
     function renderAll() {
-      // Сегодня (включая просроченные как требующие внимания) + остальные отсортированные
       const todayTasks = sortTasksByDate(state.tasks.filter(t => !t.done && t.date && t.date <= todayStr));
       const otherOpen = sortTasksByDate(state.tasks.filter(t => !t.done && (!t.date || t.date > todayStr)));
       document.getElementById('today-count').textContent = todayTasks.length;
       renderTaskList('today-tasks-list', todayTasks, 'На сегодня задач нет');
       renderTaskList('other-tasks-list', otherOpen, 'Других открытых задач нет');
 
-      // Коллектив
       const staffContainer = document.getElementById('staff-list');
       staffContainer.innerHTML = '';
       const filteredStaff = currentDept === 'all' ? state.staff : state.staff.filter(s => s.dept === currentDept);
       filteredStaff.forEach(p => staffContainer.appendChild(createStaffCard(p)));
 
-      // Селект сотрудников в форме задач
-      const select = document.getElementById('new-task-person');
-      const prevVal = select.value;
-      select.innerHTML = '<option value="">Без привязки</option>';
-      state.staff.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p.id;
-        opt.textContent = `${p.name} (${p.dept})`;
-        select.appendChild(opt);
-      });
-      select.value = prevVal;
-
-      // Общий таскер (отсортированный по хронологии)
       renderTaskList('open-tasks-list', sortTasksByDate(state.tasks.filter(t => !t.done)), 'Все задачи выполнены!');
       renderTaskList('done-tasks-list', state.tasks.filter(t => t.done), 'Пока пусто');
 
-      // Календарь-лента
       const agenda = document.getElementById('calendar-agenda');
       agenda.innerHTML = '';
       const datedTasks = sortTasksByDate(state.tasks.filter(t => t.date && !t.done));
@@ -548,7 +652,7 @@
           const isOverdue = date < todayStr;
           const dayDiv = document.createElement('div');
           dayDiv.className = 'agenda-day';
-          dayDiv.innerHTML = `<div class="agenda-date ${isOverdue ? 'overdue' : ''}">${formatDate(date, true)}${isOverdue ? ' — просрочено' : ''}</div><ul class="agenda-items"></ul>`;
+          dayDiv.innerHTML = `<div class="agenda-date ${isOverdue ? 'overdue' : ''}">${formatDate(date)}${isOverdue ? ' — просрочено' : ''}</div><ul class="agenda-items"></ul>`;
           const ul = dayDiv.querySelector('ul');
           grouped[date].forEach(t => {
             const p = state.staff.find(s => s.id === t.personId);
@@ -561,22 +665,21 @@
       }
     }
 
-    // === 6. ФОРМЫ, ПОИСК, БЭКАП ===
+    // === 7. ФОРМЫ, ПОИСК, БЭКАП ===
     document.getElementById('quick-task-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const text = document.getElementById('new-task-text');
       const date = document.getElementById('new-task-date');
-      const person = document.getElementById('new-task-person');
       state.tasks.unshift({
         id: 't_' + Date.now(),
         text: text.value.trim(),
         date: date.value,
-        personId: person.value,
+        personId: personIdHidden.value,
         done: false
       });
       text.value = '';
       date.value = '';
-      person.value = '';
+      clearPersonSelection();
       saveState();
     });
 
@@ -619,7 +722,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `backup_sad_${todayStr}.json`;
+      a.download = `backup_boss_helper_${todayStr}.json`;
       a.click();
     });
 
@@ -648,7 +751,7 @@
       return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     }
 
-    renderAll();
+    initDB();
   </script>
 </body>
 </html>

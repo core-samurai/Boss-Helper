@@ -1,5 +1,5 @@
-const CACHE_NAME = 'pult-rukovoditelya-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'boss-helper-v2';
+const ASSETS = ['./', './index.html', './help.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
@@ -15,7 +15,6 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
-// Стратегия Network-First: всегда грузит свежую версию с хостинга, а без сети берёт из кэша
 self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request)
