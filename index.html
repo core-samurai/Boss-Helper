@@ -57,11 +57,8 @@
     body.dark .btn-close { background: #1e293b; color: var(--text); }
     body.dark .person-option:hover { background: #1e3a8a; }
     body.dark .person-dropdown { background: var(--surface); border-color: var(--border); }
-    body.dark .toc-list a, body.dark .tab-box { background: #0f172a; border-color: var(--border); color: var(--text); }
-    body.dark .feature-list li { background: #0f172a; color: #cbd5e1; }
-    body.dark .feature-list li.security { background: #052e16; }
-    body.dark .hero { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #0e7490 100%); }
-    body.dark .btn-sm { background: rgba(255,255,255,0.1); }
+    body.dark .task-edit-form .cancel-btn { background: #334155; color: #e2e8f0; }
+    body.dark .edit-staff-form .cancel-staff-btn { background: #334155; color: #e2e8f0; }
 
     /* Шапка */
     .app-header {
@@ -82,14 +79,15 @@
     .btn-sm.accent { background: var(--accent-orange); font-weight: 700; padding: 7px 11px; color: #fff; }
     .btn-sm.accent:hover { background: #ea580c; }
     .btn-sm.help { font-weight: 800; min-width: 30px; }
-    .btn-sm.theme { min-width: 32px; }	
-	.version-badge {
+    .btn-sm.theme { min-width: 32px; }
+    .version-badge {
       background: rgba(255,255,255,0.22); color: #fff;
       font-size: 13px; font-weight: 800; padding: 7px 9px;
       border-radius: 6px; letter-spacing: 0.3px;
       align-self: center;
     }
-    /* Контент — минимальные отступы */
+
+    /* Контент */
     .app-content { max-width: 640px; margin: 0 auto; padding: 8px; }
     .view { display: none; }
     .view.active { display: block; animation: fadeIn 0.15s ease; }
@@ -167,7 +165,6 @@
     .task-edit-form button { padding: 9px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
     .task-edit-form .save-btn { background: var(--primary); color: #fff; }
     .task-edit-form .cancel-btn { background: #e2e8f0; color: var(--text); }
-    body.dark .task-edit-form .cancel-btn { background: #334155; color: #e2e8f0; }
 
     .task-form { display: grid; gap: 8px; background: var(--surface); padding: 10px; border-radius: var(--radius); margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
     .form-row { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }
@@ -202,6 +199,9 @@
     .agenda-date { font-weight: 700; font-size: 14px; color: var(--primary); margin-bottom: 6px; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
     .agenda-date.overdue { color: var(--danger); }
     .agenda-items { list-style: none; font-size: 14px; display: grid; gap: 5px; }
+    .agenda-items li { cursor: pointer; padding: 3px 0; border-radius: 6px; transition: background .15s; }
+    .agenda-items li:hover { background: #eff6ff; }
+    body.dark .agenda-items li:hover { background: #1e3a8a; }
 
     .fab-add {
       position: fixed; bottom: 78px; right: 12px; background: var(--accent-orange); color: #fff;
@@ -209,7 +209,7 @@
       box-shadow: 0 4px 14px rgba(249,115,22,0.45); cursor: pointer; z-index: 15;
     }
 
-    /* Нижняя навигация — активная вкладка с фоном */
+    /* Нижняя навигация */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
       background: var(--surface); border-top: 1px solid var(--border);
@@ -240,6 +240,7 @@
     .sheet-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 8px; }
     .sheet-header h3 { font-size: 18px; }
     .sheet-header p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .sheet-header-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .btn-close { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; flex-shrink: 0; }
     .sheet-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .action-btn {
@@ -255,6 +256,13 @@
     .inline-form input[type="date"] { width: 130px; padding: 8px; font-size: 13px; }
     .inline-form button { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 0 14px; font-size: 18px; cursor: pointer; }
     .empty-msg { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 0; }
+
+    /* Форма редактирования сотрудника */
+    #edit-staff-form { display: none; gap: 8px; margin-bottom: 12px; }
+    #edit-staff-form.visible { display: grid; }
+    .edit-staff-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .edit-staff-actions .save-staff-btn { background: var(--primary); color: #fff; border: none; border-radius: 10px; padding: 10px; font-weight: 700; cursor: pointer; }
+    .edit-staff-actions .cancel-staff-btn { background: #e2e8f0; color: var(--text); border: none; border-radius: 10px; padding: 10px; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -262,10 +270,11 @@
   <header class="app-header">
     <h1 id="screen-title">Сегодня</h1>
     <div class="header-actions">
-	  <span class="version-badge" id="app-version" title="Версия приложения">v3.1</span>  	
+      <span class="version-badge" id="app-version" title="Версия приложения">v3.2</span>	
       <button type="button" class="btn-sm theme" id="btn-theme" title="Переключить тему">🌙</button>
       <a href="help.html" class="btn-sm help" title="Справка и инструкция">?</a>
       <button type="button" class="btn-sm" id="btn-export" title="Скачать резервную копию">💾</button>
+      <button type="button" class="btn-sm" id="btn-import" title="Загрузить резервную копию">📥</button>
       <button type="button" class="btn-sm accent" id="btn-jump-task">+ Задача</button>
     </div>
   </header>
@@ -361,10 +370,28 @@
         <h3 id="modal-staff-name"></h3>
         <p id="modal-staff-role"></p>
       </div>
-      <button type="button" class="btn-close" id="close-staff-modal">✕</button>
+      <div class="sheet-header-actions">
+        <button type="button" class="btn-close" id="btn-edit-staff" title="Редактировать">✏️</button>
+        <button type="button" class="btn-close" id="close-staff-modal">✕</button>
+      </div>
     </div>
 
-    <div class="sheet-actions">
+    <form id="edit-staff-form">
+      <input type="text" id="edit-staff-name" placeholder="ФИО полностью" required>
+      <select id="edit-staff-dept">
+        <option value="Воспитатели">Воспитатели</option>
+        <option value="Помощники">Помощники</option>
+        <option value="Техперсонал">Техперсонал</option>
+      </select>
+      <input type="text" id="edit-staff-role" placeholder="Группа или должность" required>
+      <input type="tel" id="edit-staff-phone" placeholder="Телефон (+375...)" required>
+      <div class="edit-staff-actions">
+        <button type="submit" class="save-staff-btn">Сохранить</button>
+        <button type="button" class="cancel-staff-btn" id="cancel-edit-staff">Отмена</button>
+      </div>
+    </form>
+
+    <div class="sheet-actions" id="staff-view-actions">
       <a href="#" id="modal-btn-call" class="action-btn call">📞 Позвонить</a>
       <a href="#" id="modal-btn-viber" class="action-btn viber">💬 Viber</a>
       <button type="button" id="modal-btn-delete" class="action-btn del">🗑 Удалить</button>
@@ -404,11 +431,13 @@
     </form>
   </dialog>
 
+  <input type="file" id="import-file-input" accept="application/json,.json" style="display:none;">
+
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then((reg) => {
-          reg.update().catch(() => {}); // тихо проверяем обновление
+          reg.update().catch(() => {});
         }).catch(() => {});
       });
     }
@@ -695,6 +724,7 @@
       activeStaffId = staffId;
       const person = state.staff.find(s => s.id === staffId);
       if (!person) return;
+      toggleStaffEditMode(false);
       const cleanPhone = person.phone.replace(/[^+\d]/g, '');
       document.getElementById('modal-staff-name').textContent = person.name;
       document.getElementById('modal-staff-role').textContent = `${person.dept} • ${person.role} (${person.phone})`;
@@ -708,6 +738,7 @@
     }
 
     document.getElementById('close-staff-modal').addEventListener('click', () => {
+      toggleStaffEditMode(false);
       document.getElementById('staff-modal').close();
       activeStaffId = null;
     });
@@ -740,6 +771,47 @@
         done: false
       });
       input.value = ''; dateInput.value = '';
+      saveState();
+      openStaffModal(activeStaffId);
+    });
+
+    // === РЕДАКТИРОВАНИЕ СОТРУДНИКА ===
+    const editStaffForm = document.getElementById('edit-staff-form');
+    const staffViewActions = document.getElementById('staff-view-actions');
+    const btnEditStaff = document.getElementById('btn-edit-staff');
+
+    function toggleStaffEditMode(on) {
+      editStaffForm.classList.toggle('visible', on);
+      staffViewActions.style.display = on ? 'none' : 'grid';
+      btnEditStaff.style.display = on ? 'none' : 'inline-flex';
+      // Скрываем заметки и задачи в режиме редактирования, чтобы не мешали
+      const notesSection = document.querySelector('#staff-modal .sheet-section:nth-of-type(1)');
+      const tasksSection = document.querySelector('#staff-modal .sheet-section:nth-of-type(2)');
+      if (notesSection) notesSection.style.display = on ? 'none' : 'block';
+      if (tasksSection) tasksSection.style.display = on ? 'none' : 'block';
+    }
+
+    btnEditStaff.addEventListener('click', () => {
+      const person = state.staff.find(s => s.id === activeStaffId);
+      if (!person) return;
+      document.getElementById('edit-staff-name').value = person.name;
+      document.getElementById('edit-staff-dept').value = person.dept;
+      document.getElementById('edit-staff-role').value = person.role;
+      document.getElementById('edit-staff-phone').value = person.phone;
+      toggleStaffEditMode(true);
+    });
+
+    document.getElementById('cancel-edit-staff').addEventListener('click', () => toggleStaffEditMode(false));
+
+    editStaffForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const person = state.staff.find(s => s.id === activeStaffId);
+      if (!person) return;
+      person.name = document.getElementById('edit-staff-name').value.trim();
+      person.dept = document.getElementById('edit-staff-dept').value;
+      person.role = document.getElementById('edit-staff-role').value.trim();
+      person.phone = document.getElementById('edit-staff-phone').value.trim();
+      toggleStaffEditMode(false);
       saveState();
       openStaffModal(activeStaffId);
     });
@@ -784,6 +856,16 @@
             const p = state.staff.find(s => s.id === t.personId);
             const li = document.createElement('li');
             li.textContent = `☑️ ${t.text}${p ? ` (${p.name.split(' ')[0]})` : ''}`;
+            li.title = 'Нажмите, чтобы открыть и отредактировать';
+            li.addEventListener('click', () => {
+              editingTaskId = t.id;
+              switchView('view-tasks');
+              renderAll();
+              setTimeout(() => {
+                const el = document.querySelector(`.task-item[data-task-id="${t.id}"]`);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }, 50);
+            });
             ul.appendChild(li);
           });
           agenda.appendChild(dayDiv);
@@ -843,12 +925,66 @@
       saveState();
     });
 
+    // === ЭКСПОРТ ===
     document.getElementById('btn-export').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `backup_boss_helper_${todayStr}.json`;
       a.click();
+    });
+
+    // === ИМПОРТ ===
+    const importInput = document.getElementById('import-file-input');
+
+    document.getElementById('btn-import').addEventListener('click', () => {
+      importInput.value = '';
+      importInput.click();
+    });
+
+    importInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        let incoming;
+        try {
+          incoming = JSON.parse(reader.result);
+        } catch (err) {
+          alert('❌ Не удалось прочитать файл: это не корректный JSON.');
+          return;
+        }
+
+        if (!incoming || typeof incoming !== 'object' || !Array.isArray(incoming.staff) || !Array.isArray(incoming.tasks)) {
+          alert('❌ Файл не похож на резервную копию «Пульта руководителя».\nОжидаются поля staff и tasks.');
+          return;
+        }
+
+        const staffCount = incoming.staff.length;
+        const tasksCount = incoming.tasks.length;
+
+        const mode = confirm(
+          `Файл содержит: ${staffCount} сотрудник(ов), ${tasksCount} задач(и).\n\n` +
+          `ОК  → ЗАМЕНИТЬ все текущие данные данными из файла.\n` +
+          `Отмена → ОБЪЕДИНИТЬ: добавить новые записи к текущим (дубликаты по id пропускаются).`
+        );
+
+        if (mode) {
+          state = { staff: incoming.staff, tasks: incoming.tasks };
+        } else {
+          const existingStaffIds = new Set(state.staff.map(s => s.id));
+          const existingTaskIds = new Set(state.tasks.map(t => t.id));
+          incoming.staff.forEach(s => { if (!existingStaffIds.has(s.id)) state.staff.push(s); });
+          incoming.tasks.forEach(t => { if (!existingTaskIds.has(t.id)) state.tasks.push(t); });
+        }
+
+        saveState();
+        alert(`✅ Импорт завершён. Сейчас в базе: ${state.staff.length} сотрудник(ов), ${state.tasks.length} задач(и).`);
+      };
+
+      reader.onerror = () => alert('❌ Ошибка чтения файла.');
+      reader.readAsText(file);
     });
 
     function downloadICS(task, person) {
