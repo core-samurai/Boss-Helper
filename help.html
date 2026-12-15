@@ -114,6 +114,7 @@
         <li><a href="#sec-5"><span class="toc-num">5</span> Как удобно работать со штатом 50+</a></li>
         <li><a href="#sec-6"><span class="toc-num">6</span> Напоминания и резервная копия</a></li>
         <li><a href="#sec-7"><span class="toc-num">7</span> Логика работы с задачами</a></li>
+        <li><a href="#sec-8"><span class="toc-num">8</span> История обновлений</a></li>
       </ul>
     </nav>
 
@@ -212,6 +213,10 @@
           <b>Кнопка «💾 Бэкап» в верхней панели</b>
           В один клик позволяет скачать резервную копию всех контактов, заметок и задач в единый файл (удобно переслать его себе в «Избранное» в Viber), чтобы при смене телефона или очистке памяти браузера ничего не пропало.
         </li>
+        <li>
+          <b>Кнопка «📥 Импорт» — восстановление из копии</b>
+          Рядом с «💾 Бэкап» есть кнопка загрузки. Нажмите её, выберите ранее сохранённый файл <code>backup_boss_helper_….json</code> — и приложение предложит два режима: <b>«Заменить всё»</b> (полностью восстановить базу из файла — удобно при переезде на новый телефон) или <b>«Объединить»</b> (добавить записи из файла к текущим, дубликаты по id пропускаются — удобно, если сливаете данные с двух устройств). После импорта счётчики на экране обновятся автоматически.
+        </li>
       </ul>
     </section>
 
@@ -248,6 +253,33 @@
       </ol>
 
       <p style="margin-top:10px;">💡 <b>Совет:</b> удалять можно только выполненные задачи — активные сначала отметьте галочкой, чтобы случайно не потерять рабочее поручение.</p>
+    </section>
+
+    <section id="sec-8" class="card">
+      <h2>🆕 8. История обновлений</h2>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Что нового появлялось в приложении. Актуальную версию смотрите в шапке — маленький бейдж <b>v3.1</b> рядом с кнопкой «?».</p>
+
+      <div style="border-left: 4px solid var(--primary); background: #f8fafc; padding: 12px 14px; border-radius: 0 10px 10px 0; margin-bottom: 10px; border: 1px solid var(--border);">
+        <b style="font-size:14.5px; color:var(--primary);">📅 16 декабря 2026 — версия 3.1</b>
+        <ul style="list-style:none; padding:0; margin:6px 0 0 0; display:grid; gap:4px; font-size:13.5px; color:#334155;">
+          <li>🗑 Удаление выполненных задач</li>
+          <li>✏️ Редактирование задач</li>
+          <li>🌙 Тёмная тема</li>
+          <li>👥 Удаление сотрудников</li>
+          <li>📥 Импорт резервной копии</li>
+          <li>🎨 Обновлённый дизайн</li>
+          <li>📖 Раздел «Логика работы с задачами»</li>
+        </ul>
+      </div>
+
+      <div style="border-left: 4px solid #94a3b8; background: #f8fafc; padding: 12px 14px; border-radius: 0 10px 10px 0; border: 1px solid var(--border);">
+        <b style="font-size:14px; color:var(--muted);">📅 10 декабря 2026 — версия 3.0</b>
+        <ul style="list-style:none; padding:0; margin:6px 0 0 0; display:grid; gap:4px; font-size:13.5px; color:var(--muted);">
+          <li>Первая публичная версия</li>
+          <li>Справочник, задачи, календарь, заметки</li>
+          <li>Экспорт резервной копии</li>
+        </ul>
+      </div>
     </section>
 
     <a href="index.html" class="btn-return">← Вернуться в «Пульт руководителя»</a>
