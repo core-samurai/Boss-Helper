@@ -78,18 +78,17 @@
       text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
       transition: background .15s;
     }
-	.version-badge {
-      background: rgba(255,255,255,0.22); color: #fff;
-      font-size: 11px; font-weight: 800; padding: 4px 7px;
-      border-radius: 6px; letter-spacing: 0.3px;
-      align-self: center;
-    }
     .btn-sm:hover { background: rgba(255,255,255,0.28); }
     .btn-sm.accent { background: var(--accent-orange); font-weight: 700; padding: 7px 11px; color: #fff; }
     .btn-sm.accent:hover { background: #ea580c; }
     .btn-sm.help { font-weight: 800; min-width: 30px; }
-    .btn-sm.theme { min-width: 32px; }
-
+    .btn-sm.theme { min-width: 32px; }	
+	.version-badge {
+      background: rgba(255,255,255,0.22); color: #fff;
+      font-size: 13px; font-weight: 800; padding: 7px 9px;
+      border-radius: 6px; letter-spacing: 0.3px;
+      align-self: center;
+    }
     /* Контент — минимальные отступы */
     .app-content { max-width: 640px; margin: 0 auto; padding: 8px; }
     .view { display: none; }
@@ -263,9 +262,9 @@
   <header class="app-header">
     <h1 id="screen-title">Сегодня</h1>
     <div class="header-actions">
+	  <span class="version-badge" id="app-version" title="Версия приложения">v3.1</span>  	
       <button type="button" class="btn-sm theme" id="btn-theme" title="Переключить тему">🌙</button>
       <a href="help.html" class="btn-sm help" title="Справка и инструкция">?</a>
-	  <span class="version-badge" id="app-version" title="Версия приложения">v3.1</span>
       <button type="button" class="btn-sm" id="btn-export" title="Скачать резервную копию">💾</button>
       <button type="button" class="btn-sm accent" id="btn-jump-task">+ Задача</button>
     </div>
